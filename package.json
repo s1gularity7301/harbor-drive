@@ -1,0 +1,27 @@
+{
+  "name": "harbor-drive",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node snapshot.mjs play",
+    "dev": "vite --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "candidate": "node snapshot.mjs candidate",
+    "promote": "node snapshot.mjs promote",
+    "web": "node snapshot.mjs web",
+    "preview:candidate": "vite preview --outDir dist-candidate --port 4174 --strictPort --bypass-lock"
+  },
+  "dependencies": {
+    "n8ao": "2.1.2",
+    "postprocessing": "6.39.6",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

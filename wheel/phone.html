@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1116">
+<title>手機方向盤</title>
+<style>
+  :root { --ink: #0b1116; --salt: #f7f4ee; --accent: #ff7a3c; --line: rgba(247, 244, 238, .22); --slant: skewX(-9deg);
+    --num: "Avenir Next Condensed", "DIN Alternate", "Bahnschrift", -apple-system, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--salt);
+    font: 700 16px/1.45 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+  body { position: fixed; inset: 0; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; border: 0; background: none; }
+  /* Tells the script how far the notch and the home bar reach in. */
+  #inset { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+  /* Before driving: an ordinary upright page. */
+  #setup { position: fixed; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: var(--ink); z-index: 2;
+    padding: calc(22px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left)); }
+  #setup > div { max-width: 460px; margin: 0 auto; display: grid; gap: 16px; }
+  .mark { display: flex; gap: 5px; }
+  .mark i { height: 9px; width: 34px; background: var(--accent); transform: skewX(-34deg); }
+  .mark i + i { background: var(--salt); width: 58px; }
+  .mark i + i + i { width: 18px; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 900; transform: var(--slant); transform-origin: left; }
+  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  ol li { padding: 11px 14px; background: rgba(247, 244, 238, .08); }
+  ol b { display: block; font-size: 18px; font-weight: 900; }
+  ol span { display: block; font-size: 15px; font-weight: 500; opacity: .86; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; border-bottom: 1px solid var(--line); }
+  .row > span { font-size: 17px; }
+  .row small { display: block; font-size: 13px; font-weight: 500; opacity: .75; }
+  .seg { display: flex; gap: 5px; }
+  .seg button { min-width: 48px; min-height: 40px; padding: 0 11px; background: rgba(247, 244, 238, .12); transform: var(--slant); }
+  .seg button[aria-pressed="true"] { background: var(--salt); color: var(--ink); font-weight: 900; }
+  #start { min-height: 72px; background: var(--accent); color: var(--ink); font-size: 27px; font-weight: 900; transform: var(--slant); }
+  #start:active { background: var(--salt); }
+  #name { width: 8em; min-height: 40px; padding: 0 12px; border: 0; border-bottom: 3px solid var(--salt); border-radius: 0; background: rgba(247, 244, 238, .08); color: inherit; font: 700 18px/1 inherit; font-family: inherit; }
+  #code { width: 8em; min-height: 44px; padding: 0 12px; border: 2px solid var(--salt); border-radius: 0; background: none; color: inherit; font: 700 22px var(--num); letter-spacing: .12em; }
+  #trouble { margin: 0; padding: 12px 14px; background: #c62a1b; font-size: 16px; }
+  input[type="checkbox"] { flex: none; width: 58px; height: 32px; accent-color: var(--accent); }
+
+  /* Driving: laid out along the phone's long side, whichever way the page is turned. */
+  #stage { position: fixed; left: 50%; top: 50%; display: grid; grid-template-columns: 31% 1fr 31%; gap: 10px; touch-action: none; }
+  .side { display: grid; grid-template-rows: 27% 1fr; gap: 10px; min-height: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0; }
+  .key, .pad { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; background: rgba(247, 244, 238, .11); border-bottom: 5px solid var(--line); text-align: center; }
+  .key { font-size: 18px; font-weight: 900; }
+  .key b { display: block; font: 900 30px/1 var(--num); }
+  .key.on { background: var(--salt); color: var(--ink); border-color: var(--accent); }
+  .pad { align-items: end; padding-bottom: 12px; font-size: 22px; font-weight: 900; }
+  .pad > * { pointer-events: none; position: relative; }
+  .pad em { position: absolute; inset: 0; background: var(--salt); transform: scaleY(0); transform-origin: bottom; }
+  .pad.is-brake em { background: var(--accent); }
+  .pad span { mix-blend-mode: difference; }
+  .pad i { position: absolute; left: 0; right: 0; top: 45%; border-top: 2px dashed var(--line); font: 500 13px/1.6 -apple-system, "PingFang TC", sans-serif; opacity: .8; }
+  /* A real iOS switch under the thumb: the only thing in Safari that reaches the vibration motor. */
+  .pad input { position: absolute; left: -100%; top: 0; width: 300%; height: 20px; margin: 0; opacity: 0; pointer-events: auto; transform-origin: 0 0; }
+  .mid { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; min-width: 0; text-align: center; }
+  #speed { font: 900 84px/.9 var(--num); font-variant-numeric: tabular-nums; transform: var(--slant); }
+  #gear { display: inline-block; min-width: 1.3em; margin-left: 12px; padding: 0 .16em; background: var(--salt); color: var(--ink); font: 900 52px/1.1 var(--num); vertical-align: 8px; }
+  #revs, #bar { position: relative; height: 12px; overflow: hidden; background: rgba(247, 244, 238, .16); transform: var(--slant); }
+  #revs i { position: absolute; inset: 0; background: var(--salt); transform: scaleX(0); transform-origin: left; }
+  #revs.is-high i { background: #ff3b2b; }
+  #bar { height: 26px; align-self: center; }
+  #bar::after { content: ""; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--salt); }
+  #bar i { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: var(--accent); transform-origin: 50%; transform: scaleX(0); }
+  #note { min-height: 1.4em; margin: 0; font-size: 14px; font-weight: 500; opacity: .86; }
+  #note.is-bad { opacity: 1; font-weight: 900; color: var(--accent); }
+  .small { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 7px; height: 58px; }
+  .small .key { font-size: 15px; }
+  .cross { display: grid; grid-template: 1fr 1fr 1fr / 1fr 1fr 1fr; gap: 8px; min-height: 0; }
+  .cross .key { font-size: 28px; }
+  .cross :nth-child(1) { grid-area: 1 / 2; } .cross :nth-child(2) { grid-area: 2 / 1; }
+  .cross :nth-child(3) { grid-area: 2 / 3; } .cross :nth-child(4) { grid-area: 3 / 2; }
+  .answer { display: grid; grid-template-rows: 1.6fr 1fr; gap: 10px; min-height: 0; }
+  .answer .key { font-size: 26px; }
+  .answer .is-yes { background: var(--accent); color: var(--ink); }
+  .answer .is-yes.on { background: var(--salt); }
+  #stage.in-menu .drive, #stage:not(.in-menu) .menu { display: none; }
+  /* No tilt: the left thumb steers by sliding, both pedals go to the right. */
+  #slide { display: none; }
+  #stage.no-tilt #slide { display: grid; place-items: center; }
+  #stage.no-tilt #left-foot { display: none; }
+  #stage:not(.no-tilt) #right-brake { display: none; }
+  #stage.no-tilt .feet { grid-template-columns: 1fr 1.5fr; }
+  .feet { display: grid; gap: 10px; min-height: 0; }
+  /* Several people on one screen: whose phone this is, in the colour of the car, and how it stands. */
+  #party { display: grid; gap: 2px; }
+  #who { justify-self: center; padding: 1px 14px; background: var(--mine, var(--accent)); color: var(--ink); font-size: 15px; font-weight: 900; transform: var(--slant); }
+  #big { font: 900 34px/1.1 var(--num), "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  #line { min-height: 1.4em; font-size: 15px; font-weight: 700; opacity: .92; }
+  #stage.in-party :is([data-tap="rewind"], [data-tap="pause"]) { display: none; }
+  #stage.in-party:not(.in-menu) #speed { font-size: 58px; }
+  #stage.in-party:not(.in-menu) #gear { font-size: 36px; vertical-align: 5px; }
+  #stage.in-party:not(.in-menu) #big { font-size: 26px; }
+  #stage.in-party.in-menu :is(#dash, #revs) { display: none; }
+  #stage.in-party .key.is-none { visibility: hidden; }
+  #jolt { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; box-shadow: inset 0 0 70px 26px var(--accent); }
+</style>
+</head>
+<body>
+<div id="inset"></div>
+
+<main id="stage" hidden>
+  <div class="side">
+    <div class="pair drive">
+      <div class="key" data-tap="shiftDown"><div><b>−</b>降檔</div></div>
+      <div class="key" data-hold="1">手煞車</div>
+    </div>
+    <div class="feet drive">
+      <div class="pad is-brake" id="left-foot" data-foot="brake"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><i>這條線以上：全踩</i><span>煞車</span></div>
+      <div class="pad" id="slide" data-slide><span>左右滑動轉向</span></div>
+    </div>
+    <div class="pair menu">
+      <div class="key" data-tap="menu:prevTab">上一頁</div>
+      <div class="key" data-tap="menu:nextTab">下一頁</div>
+    </div>
+    <div class="cross menu">
+      <div class="key" data-tap="menu:up">▲</div><div class="key" data-tap="menu:left">◀</div>
+      <div class="key" data-tap="menu:right">▶</div><div class="key" data-tap="menu:down">▼</div>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div>
+      <div id="party" hidden><span id="who"></span><span id="big"></span><span id="line"></span></div>
+      <div id="dash"><span id="speed">0</span><span id="gear">N</span></div>
+    </div>
+    <div id="revs"><i></i></div>
+    <div id="bar"><i></i></div>
+    <div>
+      <p id="note"></p>
+      <div class="small">
+        <div class="key drive" data-tap="camera">視角</div>
+        <div class="key" data-tap="centre">回正</div>
+        <div class="key drive" data-tap="rewind">倒帶</div>
+        <div class="key drive" data-tap="reset">回賽道</div>
+        <div class="key drive" data-tap="pause">暫停</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="pair drive">
+      <div class="key" data-hold="4">回頭看</div>
+      <div class="key" data-tap="shiftUp"><div><b>+</b>升檔</div></div>
+    </div>
+    <div class="feet drive">
+      <div class="pad is-brake" id="right-brake" data-foot="brake"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><span>煞車</span></div>
+      <div class="pad" data-foot="throttle"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><i>這條線以上：全開</i><span>油門</span></div>
+    </div>
+    <div class="key menu" data-tap="options">手機設定</div>
+    <div class="answer menu">
+      <div class="key is-yes" data-tap="menu:confirm">確認</div>
+      <div class="key" data-tap="menu:back">返回</div>
+    </div>
+  </div>
+</main>
+<div id="jolt"></div>
+
+<section id="setup">
+  <div>
+    <div class="mark"><i></i><i></i><i></i></div>
+    <h1>手機方向盤</h1>
+    <p id="trouble" hidden></p>
+    <label class="row" id="ask-code" hidden><span>配對碼<small>電腦畫面上的 6 位數字</small></span><input id="code" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <ol>
+      <li><b>打開直向鎖定</b><span>從螢幕右上角往下滑，點亮有鎖頭的圓圈，轉動時畫面才不會翻來翻去。</span></li>
+      <li><b>橫著拿，像握方向盤</b><span>螢幕朝向自己，左右轉動手機就是轉向。</span></li>
+      <li><b>按開始，允許「動作與方向」</b><span>iPhone 會問一次，要按「允許」。</span></li>
+    </ol>
+    <div>
+      <div class="row"><span>轉到底的角度<small>數字越小越靈敏</small></span><div class="seg" id="range"></div></div>
+      <div class="row"><span>踏板</span><div class="seg" id="pedals"></div></div>
+      <label class="row"><span>名字<small>多人同樂時顯示在車上</small></span><input id="name" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="選填"></label>
+      <label class="row"><span>震動<small>切換時手指會感覺到一下</small></span><input id="haptics" type="checkbox" switch></label>
+      <div class="row"><span>撞擊力道<small>震多久、低音多重</small></span><div class="seg" id="force"></div></div>
+      <label class="row"><span>撞擊低音<small>用喇叭讓機身抖動，手機音量開大更明顯</small></span><input id="thump" type="checkbox" switch></label>
+    </div>
+    <button id="start" type="button">開始</button>
+  </div>
+</section>
+<label id="tick" style="position:fixed;left:-200px;top:0"><input type="checkbox" switch tabindex="-1" aria-hidden="true"></label>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const DEG = 180 / Math.PI;
+
+/* ---------- choices, kept on the phone ---------- */
+const KEY = 'harbor-drive.wheel';
+const choice = Object.assign({ range: 50, pedals: 'soft', haptics: true, thump: true, force: 1, name: '' }, (() => {
+  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+})());
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(choice)); } catch { /* private tab */ } };
+function segments(id, options) {
+  const box = $(id);
+  for (const [value, label] of options) {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.textContent = label;
+    node.onclick = () => { choice[id] = value; save(); paint(); };
+    node.hdValue = value;
+    box.append(node);
+  }
+  const paint = () => { for (const node of box.children) node.setAttribute('aria-pressed', String(node.hdValue === choice[id])); };
+  paint();
+}
+segments('range', [[35, '35°'], [50, '50°'], [65, '65°'], [90, '90°']]);
+segments('pedals', [['soft', '看高低'], ['full', '一按全開']]);
+segments('force', [[0.6, '普通'], [1, '強']]);
+for (const id of ['haptics', 'thump']) {
+  $(id).checked = choice[id];
+  $(id).onchange = () => { choice[id] = $(id).checked; save(); };
+}
+
+$('name').value = choice.name;
+$('name').onchange = () => { choice.name = $('name').value.trim().slice(0, 8); save(); };
+
+/* ---------- what is sent ---------- */
+const drive = { steer: 0, throttle: 0, brake: 0, bits: 0 };
+let events = [], dirty = true, live = false;
+const change = () => { dirty = true; flush(); };
+const tell = (name) => { events.push(name); change(); };
+
+/* ---------- steering: how far the phone is turned, from gravity ---------- */
+let side = 1; // 1: the top of the phone points left, -1: right
+let centre = 0, angle = 0, strength = 1, tilting = false, sliding = 0, turnedFor = 0;
+const wrap = (a) => ((a + 540) % 360) - 180;
+
+function onTilt(e) {
+  if (e.beta === null || e.gamma === null) return;
+  tilting = true;
+  const b = e.beta / DEG, g = e.gamma / DEG;
+  // The way up, in the phone's own axes; its share in the plane of the screen is the wheel.
+  const x = -Math.cos(b) * Math.sin(g), y = Math.sin(b);
+  strength = Math.hypot(x, y);
+  // Nearly flat on a table there is no telling which way it is turned: keep the last angle.
+  if (strength > 0.17) {
+    angle = wrap(Math.atan2(y * side, x * side) * DEG);
+    // Picked up the other way round, and held so for a while.
+    turnedFor = Math.abs(angle) > 125 ? turnedFor + 1 : 0;
+    if (turnedFor > 45) { side = -side; centre = 0; turnedFor = 0; layout(); return; }
+  }
+  steer();
+}
+function steer() {
+  let v;
+  if (tilting) {
+    const turned = wrap(angle - centre), size = Math.max(0, Math.abs(turned) - 0.8);
+    v = -Math.sign(turned) * Math.min(1, size / (choice.range - 0.8)); // + is left in the game
+  } else v = sliding;
+  v = Math.round(v * 1e4) / 1e4;
+  if (v !== drive.steer) { drive.steer = v; change(); }
+}
+
+/* ---------- the page always stands upright for the hands ---------- */
+let turn = 0, W = 1, H = 1;
+function layout() {
+  const page = window.orientation ?? (screen.orientation?.angle ?? 0);
+  turn = ((side * 90 - page) % 360 + 360) % 360;
+  const across = turn % 180 !== 0;
+  const w = innerWidth, h = innerHeight;
+  W = across ? h : w; H = across ? w : h;
+  const css = getComputedStyle($('inset'));
+  const edge = [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft].map(parseFloat); // of the page
+  const at = (i) => Math.max(10, edge[(i - turn / 90 + 4) % 4 | 0]); // of the stage: top, right, bottom, left
+  Object.assign(stage.style, {
+    width: `${W}px`, height: `${H}px`,
+    transform: `translate(-50%, -50%) rotate(${turn}deg)`,
+    padding: `${at(0)}px ${at(1)}px ${at(2)}px ${at(3)}px`,
+  });
+  for (const pad of stage.querySelectorAll('.pad input')) place(pad, false);
+}
+// From the page to the stage's own coordinates.
+function local(t) {
+  const x = t.clientX - innerWidth / 2, y = t.clientY - innerHeight / 2, a = -turn / DEG;
+  return [x * Math.cos(a) - y * Math.sin(a) + W / 2, x * Math.sin(a) + y * Math.cos(a) + H / 2];
+}
+function box(node) {
+  let x = 0, y = 0;
+  for (let n = node; n && n !== stage; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y, w: node.offsetWidth, h: node.offsetHeight };
+}
+addEventListener('resize', layout);
+let flips = 0;
+addEventListener('orientationchange', () => {
+  layout();
+  if (live && ++flips > 1) note('請打開「直向鎖定」，畫面才不會跟著轉', true, 5000);
+});
+
+/* ---------- fingers ---------- */
+const fingers = new Map(); // touch id -> what it is on
+const feet = { throttle: 0, brake: 0 };
+
+function press(finger, t) {
+  const [x, y] = local(t);
+  if (finger.foot) {
+    const { rect } = finger;
+    const height = (rect.y + rect.h - y) / rect.h;
+    feet[finger.foot] = choice.pedals === 'full' ? 1 : clamp(0.15 + (height - 0.1) * 1.9, 0.15, 1);
+    pedal();
+  } else if (finger.slide) {
+    sliding = clamp((finger.x - x) / (finger.rect.w * 0.45), -1, 1);
+    steer();
+  }
+}
+function pedal() {
+  for (const name of ['throttle', 'brake']) {
+    const v = Math.round(feet[name] * 100) / 100;
+    if (v === drive[name]) continue;
+    drive[name] = v;
+    dirty = true;
+    for (const node of stage.querySelectorAll(`[data-foot="${name}"] em`)) node.style.transform = `scaleY(${v})`;
+  }
+  flush();
+}
+function release(id) {
+  const finger = fingers.get(id);
+  if (!finger) return;
+  fingers.delete(id);
+  finger.node.classList.remove('on');
+  if (finger.foot) {
+    // Another finger may still be on the same pedal.
+    if (![...fingers.values()].some((f) => f.foot === finger.foot)) feet[finger.foot] = 0;
+    pedal();
+    rest(finger.node);
+  } else if (finger.slide) { sliding = 0; steer(); }
+  else if (finger.bit) { drive.bits &= ~finger.bit; change(); }
+}
+stage.addEventListener('touchstart', (e) => {
+  for (const t of e.changedTouches) {
+    const node = t.target.closest?.('.key, .pad');
+    if (!node) continue;
+    const { tap, hold, foot } = node.dataset;
+    const finger = { node, foot, bit: +hold || 0, slide: 'slide' in node.dataset, rect: box(node), x: local(t)[0] };
+    fingers.set(t.identifier, finger);
+    if (tap || hold) node.classList.add('on');
+    if (hold) { drive.bits |= +hold; change(); }
+    if (tap === 'centre') { centre = clamp(angle, -40, 40); steer(); note('已把現在的角度設為正中央', false, 2000); }
+    else if (tap === 'options') options();
+    else if (tap) tell(tap);
+    press(finger, t);
+  }
+  // A pedal keeps its touch: the switch under it has to feel it.
+  if (![...e.changedTouches].some((t) => t.target.closest?.('[data-foot]'))) e.preventDefault();
+}, { passive: false });
+stage.addEventListener('touchmove', (e) => {
+  for (const t of e.changedTouches) {
+    const finger = fingers.get(t.identifier);
+    if (!finger) continue;
+    press(finger, t);
+    if (finger.foot) rub(finger.node);
+  }
+}, { passive: true });
+for (const name of ['touchend', 'touchcancel']) {
+  stage.addEventListener(name, (e) => {
+    if (e.cancelable) e.preventDefault();
+    for (const t of e.changedTouches) release(t.identifier);
+  }, { passive: false });
+}
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+/* ---------- vibration ----------
+   Safari gives pages no way to the motor except its own switch, which ticks when the thumb
+   on it passes the middle (WebKit: CheckboxSwitch.cpp). So each pedal lies on a switch three
+   pedals wide, and for a tick the switch slides under the resting thumb, from its left third
+   to its right one or back. A thumb on glass is never quite still, and every small move of it
+   carries one tick. Before iOS 26.5 a click from here ticks as well.
+   The switch is flat and stretched: its height counts as the size of its knob. */
+function place(pad, right) {
+  pad.dataset.right = right ? '1' : '0';
+  pad.style.transform = `translateX(${right ? -33.3 : 33.3}%) scaleY(${pad.parentNode.offsetHeight / 20 || 1})`;
+}
+let ticks = 0, ticksEnd = 0, hum = 0, lastTick = 0;
+const HIT_GAP = 28; // iOS drops whatever comes faster than 32 a second, so a blow is long, not dense
+function due(now) {
+  if (!choice.haptics) return false;
+  if (ticks > 0 && now < ticksEnd) return now - lastTick >= HIT_GAP;
+  return hum > 0.04 && now - lastTick >= 125 - 95 * hum;
+}
+function rub(node) {
+  const now = performance.now();
+  if (!due(now)) return;
+  const pad = node.querySelector('input');
+  if (!pad) return;
+  lastTick = now;
+  if (ticks > 0) ticks--;
+  place(pad, pad.dataset.right !== '1');
+  pad.getBoundingClientRect(); // in place before Safari looks where the thumb is
+}
+// Lifting the thumb would click the switch, and tick for nothing.
+function rest(node) {
+  const pad = node.querySelector('input');
+  if (!pad) return;
+  pad.disabled = true; // forgets the thumb
+  place(pad, false);
+  setTimeout(() => { pad.disabled = false; }, 0);
+}
+const android = typeof navigator.vibrate === 'function';
+const old = $('tick');
+setInterval(() => {
+  if (!live) return;
+  const now = performance.now();
+  if (!android && due(now)) {
+    if (now - lastTick > 60) lastTick = now - 40; // leaves the thumb its turn
+    old.click();
+  }
+}, 40);
+// Even a light blow has to be told from a kerb, so nothing starts from zero.
+function hit(power) {
+  const long = (260 + power * 640) * choice.force, end = performance.now() + long;
+  if (end < ticksEnd) return; // a scratch after a crash does not cut it short
+  ticks = Math.round(long / HIT_GAP);
+  ticksEnd = end;
+  if (android && choice.haptics) navigator.vibrate(Math.round(long * 0.6));
+  boom(power, long / 1000);
+  $('jolt').animate([{ opacity: 0.35 + 0.65 * power }, { opacity: 0 }], { duration: long, easing: 'ease-out' });
+}
+
+/* A low thud from the phone's own speakers shakes the case a little. */
+let ac = null, drone = null, out = null;
+function wakeSound() {
+  if (!choice.thump) return;
+  try {
+    if (!ac) {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback'; // also with the ringer off
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      // Presses everything against full scale: the small speakers need all they can get.
+      out = ac.createDynamicsCompressor();
+      out.threshold.value = -18;
+      out.ratio.value = 12;
+      out.attack.value = 0.002;
+      out.release.value = 0.08;
+      out.connect(ac.destination);
+      const tone = ac.createOscillator(), wobble = ac.createOscillator(), depth = ac.createGain();
+      drone = ac.createGain();
+      drone.gain.value = 0;
+      depth.gain.value = 40;
+      tone.type = 'sawtooth';
+      tone.frequency.value = 95;
+      wobble.frequency.value = 27;
+      wobble.connect(depth).connect(tone.frequency);
+      const soft = ac.createBiquadFilter();
+      soft.frequency.value = 260;
+      tone.connect(soft).connect(drone).connect(out);
+      tone.start();
+      wobble.start();
+    }
+    ac.resume();
+  } catch { ac = null; }
+}
+// A knock, and after it a growl that beats like a motor. Below 120 Hz the speakers of a phone
+// move no air; between that and 220 Hz they shake the case the most.
+function boom(power, long) {
+  if (!ac || !choice.thump) return;
+  const t = ac.currentTime, end = t + Math.max(0.25, long), loud = (0.5 + 0.9 * power) * choice.force;
+  const g = ac.createGain(), beat = ac.createGain(), pulse = ac.createOscillator(), deep = ac.createGain(), soft = ac.createBiquadFilter();
+  g.gain.setValueAtTime(loud * 1.3, t);
+  g.gain.exponentialRampToValueAtTime(loud * 0.5, t + (end - t) * 0.65);
+  g.gain.exponentialRampToValueAtTime(0.001, end);
+  soft.frequency.value = 520;
+  beat.gain.value = 0.6;
+  deep.gain.value = 0.4;
+  pulse.type = 'square';
+  pulse.frequency.value = 30;
+  pulse.connect(deep).connect(beat.gain);
+  for (const [type, from, to] of [['square', 210, 135], ['triangle', 160, 120]]) {
+    const tone = ac.createOscillator();
+    tone.type = type;
+    tone.frequency.setValueAtTime(from, t);
+    tone.frequency.exponentialRampToValueAtTime(to, t + 0.12);
+    tone.connect(soft);
+    tone.start(t);
+    tone.stop(end);
+  }
+  soft.connect(beat).connect(g).connect(out);
+  pulse.start(t);
+  pulse.stop(end);
+}
+
+/* ---------- the game's answer ---------- */
+let hits = null, shown = {}, delay = null, noteUntil = 0;
+const put = (id, value) => { if (shown[id] !== value) { shown[id] = value; $(id).textContent = value; } };
+function note(text, bad = false, ms = 0) {
+  if (!ms && performance.now() < noteUntil) return;
+  if (ms) noteUntil = performance.now() + ms;
+  put('note', text);
+  $('note').classList.toggle('is-bad', bad);
+}
+function heard(m) {
+  if (m.t !== undefined && m.t !== null) {
+    // There and back without the time it lay in the game, halved: one way.
+    const one = Math.max(0, (performance.now() - m.t - m.w - (m.a || 0)) / 2);
+    delay = delay === null ? one : delay + (one - delay) * 0.12;
+  }
+  if (m.k !== undefined) {
+    put('speed', String(m.k));
+    put('gear', m.g < 0 ? 'R' : m.g === 0 ? 'N' : String(m.g));
+    $('revs').firstChild.style.transform = `scaleX(${m.r})`;
+    $('revs').classList.toggle('is-high', m.r > 0.93);
+    if (stage.classList.contains('in-menu') !== !!m.m) {
+      for (const id of [...fingers.keys()]) release(id);
+      stage.classList.toggle('in-menu', !!m.m);
+    }
+    hum = m.u;
+    if (ac && drone) drone.gain.setTargetAtTime(choice.thump ? hum * 0.7 * choice.force : 0, ac.currentTime, 0.04);
+    if (hits !== null && m.n !== hits) hit(m.h);
+    hits = m.n;
+  }
+  if (m.k !== undefined) party(m.q);
+  if (tilting && strength < 0.17) note('把手機立起來一點，平放時量不到轉了多少', true);
+  else note(delay === null ? '已連線' : `已連線　延遲 ${delay < 10 ? delay.toFixed(1) : Math.round(delay)} 毫秒`);
+}
+
+// q: who this is, two lines about how he stands, and what the keys mean at the moment.
+const PLAIN = [['confirm', '確認'], ['back', '返回'], ['prevTab', '上一頁'], ['nextTab', '下一頁']];
+function party(q) {
+  const on = !!q, text = on ? JSON.stringify(q) : '';
+  if (text === shown.party) return;
+  shown.party = text;
+  if (on !== stage.classList.contains('in-party')) {
+    stage.classList.toggle('in-party', on);
+    $('party').hidden = !on;
+    if (on) tell(`name:${choice.name}`);
+  }
+  if (on) {
+    stage.style.setProperty('--mine', q.c);
+    put('who', q.w);
+    put('big', q.a);
+    put('line', q.b);
+  }
+  // A key without a name has nothing to do.
+  PLAIN.forEach(([tap, plain], i) => {
+    const node = stage.querySelector(`[data-tap="menu:${tap}"]`), name = on ? q.y?.[i] ?? '' : plain;
+    if (node.textContent !== name) node.textContent = name;
+    node.classList.toggle('is-none', !name);
+  });
+}
+
+/* ---------- the line: a socket, or single requests if Safari refuses the socket ---------- */
+const newId = () => Math.random().toString(36).slice(2, 10);
+// Kept, so that the seat in a party is still there after the page was closed.
+const SEAT = 'harbor-drive.seat';
+function takeId(fresh) {
+  let known = null;
+  try {
+    if (fresh) localStorage.removeItem(SEAT);
+    known = localStorage.getItem(SEAT);
+    if (!known) localStorage.setItem(SEAT, known = newId());
+  } catch { /* private tab */ }
+  return known ?? newId();
+}
+let id = takeId(false);
+let code = '', socket = null, viaSocket = null, busy = false, ended = false, lastSent = 0, alive = 0;
+const TAKEN = '另一支手機接手了方向盤。', OVER = '多人同樂結束了。想用這支手機單人駕駛，按「開始」接手。',
+  FULL = '位子已經坐滿了。等有人離開，再按「開始」。';
+const query = () => `k=${code}&id=${id}`;
+function parcel() {
+  dirty = false;
+  lastSent = performance.now();
+  const text = JSON.stringify({
+    s: [Math.round(lastSent * 10) / 10, drive.steer, drive.throttle, drive.brake, drive.bits],
+    ...(events.length ? { e: events } : {}),
+  });
+  events = [];
+  return text;
+}
+function flush() {
+  if (!live || !dirty) return;
+  if (socket?.readyState === 1) {
+    if (socket.bufferedAmount < 512 || events.length) socket.send(parcel()); // else a newer one follows
+  } else if (viaSocket === false && !busy) request();
+}
+async function request() {
+  busy = true;
+  try {
+    const answer = await fetch(`/send?${query()}`, { method: 'POST', body: parcel(), cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    if (answer.status === 200) heard(await answer.json());
+    else if (answer.status === 403) stop('配對碼不對，請看電腦畫面上的數字。', true);
+    else if (answer.status === 409) stop(TAKEN);
+    else if (answer.status === 410) stop(OVER);
+    else if (answer.status === 423) stop(FULL);
+    else throw new Error(String(answer.status));
+    busy = false;
+    if (dirty) flush();
+  } catch {
+    note('等待電腦上的遊戲…', true);
+    delay = null;
+    setTimeout(() => { busy = false; dirty = true; }, 700);
+  }
+}
+function connect() {
+  if (ended || viaSocket === false) return;
+  let opened = false, done = false;
+  const s = socket = direct ? callGame(code, id) : new WebSocket(`wss://${location.host}/link?${query()}`);
+  // Some versions of Safari turn sockets down after the certificate question.
+  // An address that has gone away gives no answer at all: do not wait for one.
+  const patience = setTimeout(() => { if (!opened) { s.close(); over({ code: 1006 }); } }, direct ? 15000 : 2500);
+  s.onopen = () => { opened = true; viaSocket = true; misses = 0; alive = performance.now(); clearTimeout(patience); change(); };
+  s.onmessage = (e) => { alive = performance.now(); try { heard(JSON.parse(e.data)); } catch { /* not for us */ } };
+  s.onclose = (e) => over(e);
+  s.hdOver = () => over({ code: 1006 });
+  function over(e) {
+    if (done) return;
+    done = true;
+    clearTimeout(patience);
+    if (socket === s) socket = null;
+    if (ended) return;
+    if (e.code === 4001) stop(TAKEN);
+    else if (e.code === 4005) stop(OVER);
+    else if (e.code === 4004) stop(FULL);
+    else if (e.code === 4003) stop('配對碼不對，請看電腦畫面上的數字。', true);
+    else if (!opened && viaSocket === null && !direct) { viaSocket = false; change(); }
+    else {
+      if (!opened && ++misses > 30) { stop('連不上電腦上的遊戲。確認遊戲開著後，再按「開始」。'); return; }
+      // Nobody there for a while: ask less and less often.
+      note(direct && misses > 1 ? '連不上電腦上的遊戲。請確認遊戲開著，手機和電腦連同一個 Wi-Fi。' : '等待電腦上的遊戲…', true);
+      delay = null;
+      setTimeout(connect, direct ? Math.min(10000, 700 * 2 ** misses) : 700);
+    }
+  }
+}
+// The computer sends something every second. A pulled cable closes nothing, it only goes quiet.
+setInterval(() => {
+  const s = socket;
+  if (s?.readyState !== 1 || document.hidden || performance.now() - alive < 3500) return;
+  s.close();
+  s.hdOver();
+}, 1000);
+setInterval(() => { // a still phone is not a lost phone
+  if (live && performance.now() - lastSent > 60) change();
+}, 30);
+
+/* ---------- start, pause, stop ---------- */
+let lock = null;
+const stayAwake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* it may dim */ } };
+document.addEventListener('visibilitychange', () => {
+  if (!live) return;
+  if (document.hidden) {
+    for (const f of [...fingers.keys()]) release(f);
+    tell('away');
+  } else { stayAwake(); ac?.resume(); }
+});
+
+function trouble(text) { $('trouble').textContent = text; $('trouble').hidden = !text; }
+function stop(text, askCode = false) {
+  live = false;
+  ended = true;
+  socket?.close();
+  options();
+  trouble(text);
+  if (askCode) { $('ask-code').hidden = false; code = ''; }
+}
+function options() {
+  live = false;
+  for (const f of [...fingers.keys()]) release(f);
+  hum = 0;
+  if (drone) drone.gain.value = 0;
+  stage.hidden = true;
+  $('setup').hidden = false;
+}
+// On a public site: no server in the room, the phone calls the game itself (wheel/line.js, put
+// into the page by snapshot.mjs), and the name in the address is the only code there is.
+let direct = false, misses = 0;
+code = location.hash.replace(/\D/g, '').slice(0, 6);
+$('ask-code').hidden = code.length === 6;
+addEventListener('DOMContentLoaded', () => {
+  direct = !!window.callGame;
+  if (!direct) return;
+  code = /^#([a-z2-7]{20})$/.exec(location.hash)?.[1] ?? '';
+  $('ask-code').hidden = true;
+  if (!code) trouble('請用手機相機掃描電腦畫面上的 QR 碼。');
+});
+
+$('start').onclick = async () => {
+  if (direct && !code) return trouble('請用手機相機掃描電腦畫面上的 QR 碼。');
+  if (!direct && code.length !== 6) code = $('code').value.replace(/\D/g, '');
+  if (!direct && code.length !== 6) return trouble('請先輸入電腦畫面上的 6 位數配對碼。');
+  trouble('');
+  wakeSound();
+  if (!tilting) {
+    // Has to be asked for straight from the tap.
+    const Sensor = window.DeviceOrientationEvent;
+    let allowed = !!Sensor;
+    if (Sensor?.requestPermission) {
+      try { allowed = (await Sensor.requestPermission()) === 'granted'; } catch { allowed = false; }
+    }
+    if (allowed) {
+      const first = (e) => {
+        if (e.gamma === null) return;
+        side = Math.abs(e.gamma) > 20 && e.gamma > 0 ? -1 : 1; // which end points left
+        removeEventListener('deviceorientation', first);
+        layout();
+      };
+      addEventListener('deviceorientation', first);
+      addEventListener('deviceorientation', onTilt);
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  stage.classList.toggle('no-tilt', !tilting);
+  if (!tilting) note('沒有動作感測器的權限：改用左手拇指左右滑動轉向', true, 6000);
+  $('setup').hidden = true;
+  stage.hidden = false;
+  live = true;
+  if (ended) id = takeId(true); // sent away before, and asked back by hand
+  shown.party = undefined; // says the name again
+  stage.classList.remove('in-party');
+  ended = false;
+  flips = 0;
+  hits = null;
+  layout();
+  stayAwake();
+  if (!socket) connect();
+  change();
+};
+// The turning bar is drawn once per picture, apart from the sending.
+(function draw() {
+  requestAnimationFrame(draw);
+  if (!live || drive.steer === shown.bar) return;
+  shown.bar = drive.steer;
+  $('bar').firstChild.style.transform = `translateX(${-25 * drive.steer}%) scaleX(${Math.abs(drive.steer) / 2})`;
+})();
+</script>
+</body>
+</html>

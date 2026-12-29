@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Drive</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1116; color: #eef2f4;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: fixed; inset: 0; pointer-events: none; }
+  /* Loading screen: inline only, so it is on screen before any script arrives. */
+  #boot { --u: clamp(0.62px, min(100vw / 1920, 100vh / 1080), 1.4px); --accent: #ff7a3c; --salt: #f7f4ee;
+    position: fixed; inset: 0; overflow: hidden; color: var(--salt); transition: opacity .5s;
+    background: linear-gradient(180deg, #0b1116 0%, #142230 40%, #3b3a44 58%, #a45f47 68%, #0e171e 68.2%, #0b1116 100%); }
+  #boot.done { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s .5s; }
+  #boot svg { position: absolute; left: 0; bottom: 30%; width: 100%; height: 24%; }
+  #boot .mark { position: absolute; left: calc(72 * var(--u)); top: calc(48 * var(--u)); }
+  #boot .mark i { display: flex; gap: calc(8 * var(--u)); }
+  #boot .mark u { width: calc(54 * var(--u)); height: calc(14 * var(--u)); background: var(--accent); transform: skewX(-34deg); }
+  #boot .mark u + u { width: calc(90 * var(--u)); background: var(--salt); }
+  #boot .mark u + u + u { width: calc(26 * var(--u)); }
+  #boot h1 { margin: calc(30 * var(--u)) 0 calc(10 * var(--u)); transform: skewX(-9deg); transform-origin: left bottom;
+    font: 700 calc(168 * var(--u)) / 0.86 Bahnschrift, "Arial Narrow", sans-serif; font-variation-settings: "wdth" 75; font-stretch: 75%; }
+  #boot h1 span { display: block; }
+  #boot p { margin: 0; font-size: max(17px, calc(30 * var(--u))); font-weight: 900; letter-spacing: 0.14em; }
+  #boot .load { position: absolute; left: calc(72 * var(--u)); right: calc(72 * var(--u)); bottom: calc(56 * var(--u));
+    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: calc(14 * var(--u)); }
+  #boot small { font-size: max(16px, calc(30 * var(--u))); font-weight: 900; min-height: 1.4em; }
+  #boot output { font: 700 max(34px, calc(96 * var(--u))) / 0.8 Bahnschrift, "Arial Narrow", sans-serif; font-stretch: 75%; font-variation-settings: "wdth" 75; transform: skewX(-9deg); }
+  #boot progress { grid-column: 1 / -1; appearance: none; width: 100%; height: max(8px, calc(14 * var(--u))); border: 0; transform: skewX(-34deg); background: rgba(247, 244, 238, 0.2); }
+  #boot progress::-webkit-progress-bar { background: rgba(247, 244, 238, 0.2); }
+  #boot progress::-webkit-progress-value { background: var(--accent); }
+  #boot progress::-moz-progress-bar { background: var(--accent); }
+  /* Runs on the compositor, so it keeps moving while a module blocks the page. */
+  #boot .run { grid-column: 1 / -1; height: 3px; overflow: hidden; }
+  #boot .run b { display: block; width: 12%; height: 100%; background: var(--salt); animation: boot-run 1.4s linear infinite; }
+  @keyframes boot-run { from { transform: translateX(-100%); } to { transform: translateX(850%); } }
+  @media (prefers-reduced-motion: reduce) { #boot, #boot.done { transition: none; } #boot .run { visibility: hidden; } }
+  /* No WebGL2: say what to do instead of showing a bar that never fills. */
+  #nogl { display: none; position: absolute; left: calc(72 * var(--u)); right: calc(72 * var(--u)); bottom: calc(56 * var(--u)); max-width: 40em; font-size: max(16px, calc(28 * var(--u))); line-height: 1.6; }
+  #nogl b { display: block; font-size: 1.4em; color: var(--accent); }
+  #nogl ol { margin: 0.3em 0 0; padding-left: 1.3em; }
+  #boot.nogl #nogl { display: block; }
+  #boot.nogl .load, #boot.nogl svg, #boot.nogl ~ #faults { display: none; }
+  #faults { position: fixed; left: 12px; bottom: 12px; max-width: 60ch; font: 12px/1.5 ui-monospace, Consolas, monospace;
+    color: #ffb4a6; white-space: pre-wrap; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui"></div>
+<div id="boot">
+  <svg viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1180" cy="170" r="54" fill="#ffc59a" opacity=".85"/>
+    <path fill="#243040" d="M0 220V130L150 92L270 128L420 60L560 132L700 108L860 166L1010 150L1180 196L1350 120L1470 146L1600 96V220Z"/>
+    <path fill="#0e171e" d="M0 220V196L330 190L352 204H620L640 196H880V220ZM946 220L962 188H1330V172H1344L1348 118H1340V108H1350L1358 94L1366 108H1376V118H1368L1372 172H1386V188H1600V220Z"/>
+  </svg>
+  <div class="mark"><i><u></u><u></u><u></u></i><h1><span>HARBOR</span><span>DRIVE</span></h1><p>海邊漁港小鎮　午後試駕</p></div>
+  <div class="load">
+    <small id="stage">準備中</small><output id="percent">0%</output>
+    <progress id="bar" max="1" value="0"></progress>
+    <div class="run"><b></b></div>
+  </div>
+  <div id="nogl" role="alert">
+    <b>這台電腦的瀏覽器目前無法顯示 3D 畫面（WebGL2）</b>
+    請依序試試看：
+    <ol>
+      <li>把瀏覽器更新到最新版本（Chrome、Edge 或 Firefox 都可以）。</li>
+      <li>在瀏覽器設定裡開啟「使用圖形加速」（硬體加速），然後關掉瀏覽器重開。</li>
+      <li>更新顯示卡的驅動程式，再重新整理這個頁面。</li>
+    </ol>
+  </div>
+</div>
+<div id="faults"></div>
+<script>
+  // The percentage is the bar's own value, which main.js sets as modules finish.
+  new MutationObserver(() => {
+    document.getElementById('percent').textContent = Math.round(document.getElementById('bar').value * 100) + '%';
+  }).observe(document.getElementById('bar'), { attributes: true });
+</script>
+<script>
+  (() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) document.getElementById('boot').classList.add('nogl');
+    else gl.getExtension('WEBGL_lose_context')?.loseContext();
+  })();
+</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

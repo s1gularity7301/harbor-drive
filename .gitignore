@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-*/
+release/
+# keys, certificate and pairing code of this computer
+.wheel/
+.wrangler/
+.claude/
+# working notes, and in-between files that tools/models makes again
+docs/research/*
+!docs/research/track-points.json
+tools/models/out/
+/tr.py
