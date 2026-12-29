@@ -191,8 +191,8 @@
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
-/* The language of the game, from the address it gave; else the phone's own. */
-const english = /[?&](en|zh)\b/.exec(location.search)?.[1] === 'en' || (!/[?&](en|zh)\b/.test(location.search) && !/^zh/i.test(navigator.language));
+/* The language of the game, from the address it gave; else English. */
+const english = !/[?&]zh\b/.test(location.search);
 const t = (chinese, inEnglish) => (english ? inEnglish : chinese);
 if (english) {
   document.documentElement.lang = 'en';

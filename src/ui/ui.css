@@ -280,6 +280,8 @@
 .hd-tile:nth-child(6) { animation-delay: .15s; }
 .hd-home .hd-tile { width: calc(210 * var(--u)); padding-left: calc(22 * var(--u)); padding-right: calc(10 * var(--u)); }
 .hd-home .hd-tile.is-large { width: calc(340 * var(--u)); }
+/* These tiles are low: the picture would sit on the word. */
+.hd-home .hd-icon { display: none; }
 /* The slanted face sits behind the text, which stays upright and crisp. */
 .hd-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: var(--slant); background: rgba(9, 15, 21, 0.78); border-bottom: calc(8 * var(--u)) solid rgba(247, 244, 238, 0.35); }
 .hd-tile b { font-size: max(21px, calc(42 * var(--u))); font-weight: 900; line-height: 1.2; }

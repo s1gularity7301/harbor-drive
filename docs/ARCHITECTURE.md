@@ -37,10 +37,10 @@ your report; do not change another department's files.
 
 - Both texts stand side by side where they are used: `t('設定', 'Settings')` from
   `src/core/lang.js`. There are no text files and no keys. A new text needs both.
-- `index.html` settles the language before any module runs: `?lang=zh|en`, then the choice kept
-  in the settings, then the browser's own (`zh…` is Chinese, everything else English). It writes
-  it to `<html lang>`, where `lang.js` and the style sheets (`.hd:lang(en)`) read it. It holds
-  until the page loads again; `settings.applyLook()` does that.
+- `index.html` settles the language before any module runs: `?lang=zh|en`, then the choice made
+  in the game (`chosenLanguage` in the settings), else English, whatever the browser speaks. It
+  writes it to `<html lang>`, where `lang.js` and the style sheets (`.hd:lang(en)`) read it. It
+  holds until the page loads again; `settings.applyLook()` does that.
 - Text that is in a page itself (`index.html`, `wheel/phone.html`) carries its English in `data-en`.
 - The phone speaks the language of the game: `?en` or `?zh` in the address of the QR code.
 - English words are longer. `ui.css` sets them in the narrow cut of the wordmark's typeface; look

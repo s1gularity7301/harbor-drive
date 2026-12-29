@@ -198,8 +198,14 @@ export function createSettings(ctx) {
     applyLook(tier, daytime, language = api.language()) {
       const url = new URL(location.href);
       data.daytime = daytime;
-      data.language = language;
       url.searchParams.delete('time');
+      // Only a language somebody asked for is kept. "language" was written with every other
+      // choice in older versions, so it says nothing.
+      delete data.language;
+      if (language !== api.language()) {
+        data.chosenLanguage = language;
+        url.searchParams.delete('lang');
+      }
       if (tier === api.tier()) {
         // only the time of day changes
       } else if (tier === 'auto') {
@@ -209,7 +215,6 @@ export function createSettings(ctx) {
         data.quality = tier;
         url.searchParams.set('quality', tier);
       }
-      url.searchParams.delete('lang');
       if (!save()) url.searchParams.set('lang', language);
       location.assign(url);
     },

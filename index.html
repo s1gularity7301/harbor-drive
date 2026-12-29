@@ -81,12 +81,12 @@
 </div>
 <div id="faults"></div>
 <script>
-  // The language: the address, then the choice kept in the settings, then the browser's own.
+  // The language: the address, then the choice made in the game, else English.
   // src/core/lang.js reads it off the page.
   (() => {
     let wanted = new URLSearchParams(location.search).get('lang');
-    try { wanted ??= JSON.parse(localStorage.getItem('harbor-drive.settings'))?.language; } catch { /* no storage */ }
-    if (wanted ? wanted !== 'en' : /^zh/i.test(navigator.language)) return;
+    try { wanted ??= JSON.parse(localStorage.getItem('harbor-drive.settings'))?.chosenLanguage; } catch { /* no storage */ }
+    if (wanted === 'zh') return;
     document.documentElement.lang = 'en';
     for (const node of document.querySelectorAll('[data-en]')) node.textContent = node.dataset.en;
   })();
