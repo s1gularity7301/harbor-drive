@@ -1,8 +1,10 @@
 # Harbor Drive
 
+**[▶ 直接在瀏覽器玩 / Play in the browser](https://harbor-drive.marcus-2002.workers.dev)**
+
 在日本海邊漁港小鎮奔馳的賽車遊戲，用瀏覽器就能玩。五台原創超跑、一條環狀賽道，可以用鍵盤、手把，或把手機當成方向盤。
 
-*A racing game set in a Japanese fishing port, made with three.js. It runs in the browser; the interface is in Traditional Chinese. On Windows, install Node.js and run `play.bat`.*
+*A racing game set in a Japanese fishing port, made with three.js. It runs in the browser; the interface is in Traditional Chinese. To run your own copy on Windows, install Node.js and start `play.bat`.*
 
 ![漁港直線](docs/pictures/harbour.jpg)
 
@@ -36,15 +38,15 @@
 
 ## 放到網路上
 
-整個遊戲（包括手機連線）可以放在 Cloudflare 的免費方案：
+整個遊戲（包括手機連線）放在 Cloudflare 的免費方案。這個專案一更新，網站就會自動跟著更新。要另外架一份的話：
 
-1. 在 Cloudflare 的 Workers & Pages 建立應用程式，連接這個 GitHub 專案，名稱用 `harbor-drive`
+1. 在 Cloudflare 的 Workers & Pages 建立應用程式，連接你的 GitHub 專案，名稱用 `harbor-drive`
 2. Build command 填 `npm run web`，Deploy command 填 `npx wrangler deploy`
 
 `npm run web` 也會產生可以上傳到 itch.io 的 `release/harbor-drive-web.zip`。這類網站只能放檔案，手機要靠上面的網址配對，所以要先告訴它（PowerShell）：
 
 ```powershell
-$env:ONLINE = 'https://harbor-drive.你的名稱.workers.dev'; npm run web
+$env:ONLINE = 'https://harbor-drive.marcus-2002.workers.dev'; npm run web
 ```
 
 手機和電腦配對之後是直接互連，操控資料不經過伺服器。兩者在同一個 Wi-Fi 最穩；手機用行動網路時不一定連得上。

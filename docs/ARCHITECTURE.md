@@ -575,7 +575,7 @@ it, the phones too, but there is no `wheel/server.js` to carry them:
 - The room's name in the QR code is the secret (100 random bits). The game also has a token, without
   which nobody can take the room over. Both are kept, so a phone finds the game after a reload.
 - A copy on a site that only stores files (itch.io, GitHub Pages) has to be built with
-  `ONLINE=https://...workers.dev`; phone page and office are then used from there. The address may
+  `ONLINE=https://harbor-drive.marcus-2002.workers.dev`; phone page and office are then used from there. The address may
   not get longer than 106 characters, or `src/ui/qr.js` turns it down.
 - There is no relay (TURN): phone and computer in one Wi-Fi work, a phone on mobile data may not.
 - The public PeerServer (0.peerjs.com) was tried first; it cut every connection at the first offer.
