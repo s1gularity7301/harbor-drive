@@ -10,6 +10,7 @@ import { createDisplay, createResult } from './display.js';
 import { createLobby, LAPS } from './lobby.js';
 import { createSeats } from './seats.js';
 import { createStage } from './stage.js';
+import { LANG, laps, place, t } from '../core/lang.js';
 
 const KEY = 'harbor-drive.party';
 const MOVES = {
@@ -31,7 +32,7 @@ export function createParty(ctx, { done }) {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rules)); } catch { /* for this visit only */ } };
 
   const root = el('div', 'hd hd-party');
-  root.lang = 'zh-Hant';
+  root.lang = LANG;
   root.classList.toggle('is-cheap', ctx.quality.detail < 2);
 
   // closed, lobby, loading, race, result
@@ -121,13 +122,13 @@ export function createParty(ctx, { done }) {
     const players = seats.present();
     if (scene === 'loading' || players.length < 2) return;
     scene = 'loading';
-    const note = el('p', '', '把車開上起跑線…'), cover = el('div', 'pt-cover');
-    cover.append(el('h1', '', '準備起跑'), note);
+    const note = el('p', '', t('把車開上起跑線…', 'Cars to the line…')), cover = el('div', 'pt-cover');
+    cover.append(el('h1', '', t('準備起跑', 'Get ready')), note);
     show(cover);
     try {
       await breath();
       await stage.enter(players, rules, async (i, n) => {
-        note.textContent = `把車開上起跑線　${i + 1}/${n}`;
+        note.textContent = t(`把車開上起跑線　${i + 1}/${n}`, `Cars to the line　${i + 1}/${n}`);
         await breath();
       }, places);
     } catch (error) {
@@ -167,9 +168,9 @@ export function createParty(ctx, { done }) {
     stage.pause(on);
     input.enabled = !on;
     if (!on) { show(null); return; }
-    const node = el('div', 'pt-pause'), go = controls.button('繼續比賽', () => pause(false), 'is-large'), tiles = el('div', 'hd-tiles');
-    tiles.append(go, controls.button('重新開始', () => { stage.pause(false); again(); }), controls.button('回大廳', toLobby), controls.button('結束多人', party.close));
-    node.append(el('h1', '', '比賽暫停'), tiles);
+    const node = el('div', 'pt-pause'), go = controls.button(t('繼續比賽', 'Continue race'), () => pause(false), 'is-large'), tiles = el('div', 'hd-tiles');
+    tiles.append(go, controls.button(t('重新開始', 'Restart'), () => { stage.pause(false); again(); }), controls.button(t('回大廳', 'Back to lobby'), toLobby), controls.button(t('結束多人', 'Leave multiplayer'), party.close));
+    node.append(el('h1', '', t('比賽暫停', 'Race paused')), tiles);
     show(node, go);
   }
 
@@ -177,10 +178,10 @@ export function createParty(ctx, { done }) {
   function news(what, r) {
     if (what === 'lap') {
       const time = r.times.at(-1), best = r.times.length > 1 && time <= r.best, last = r.laps === rules.laps - 1;
-      display.tell(r, last ? '最後一圈' : `第 ${r.laps + 1} 圈`, `${best ? '最快圈　' : '上一圈　'}${lapClock(time, 3)}`, 3);
+      display.tell(r, last ? t('最後一圈', 'Final lap') : t(`第 ${r.laps + 1} 圈`, `Lap ${r.laps + 1}`), t(`${best ? '最快圈　' : '上一圈　'}${lapClock(time, 3)}`, `${best ? 'Best lap　' : 'Last lap　'}${lapClock(time, 3)}`), 3);
     } else if (what === 'finish') {
-      display.tell(r, r.place === 1 ? '優勝' : `第 ${r.place} 名`, lapClock(r.finished.time, 3), 4);
-      if (r.place === 1) for (const other of stage.racers) if (other !== r && !other.finished) display.tell(other, `${r.seat.name} 完賽`, '60 秒內跑完才算成績', 3);
+      display.tell(r, r.place === 1 ? t('優勝', 'Winner') : place(r.place), lapClock(r.finished.time, 3), 4);
+      if (r.place === 1) for (const other of stage.racers) if (other !== r && !other.finished) display.tell(other, t(`${r.seat.name} 完賽`, `${r.seat.name} finished`), t('60 秒內跑完才算成績', 'Finish within 60 seconds to be counted'), 3);
       tellAll(true);
     } else if (what === 'end') {
       for (const one of stage.racers) { one.seat.points += one.points; one.seat.races++; }
@@ -191,9 +192,9 @@ export function createParty(ctx, { done }) {
     scene = 'result';
     input.enabled = false;
     for (const s of seats.list) s.ready = false;
-    const more = controls.button('再來一場', again, 'is-large');
-    more.append(el('span', '', '這場最後一名下場先起跑'));
-    const made = createResult(stage, seats, rules, [more, controls.button('回大廳', toLobby), controls.button('結束多人', party.close)]);
+    const more = controls.button(t('再來一場', 'Race again'), again, 'is-large');
+    more.append(el('span', '', t('這場最後一名下場先起跑', 'Last place starts first')));
+    const made = createResult(stage, seats, rules, [more, controls.button(t('回大廳', 'Back to lobby'), toLobby), controls.button(t('結束多人', 'Leave multiplayer'), party.close)]);
     show(made.node, made.first);
     display.node.classList.add('is-over');
     tellAll(true);
@@ -216,7 +217,7 @@ export function createParty(ctx, { done }) {
     } else if (scene === 'race') {
       if (r && what === 'reset' && !stage.paused) {
         r.bus.emit('action', 'reset');
-        display.tell(r, '回到賽道', '', 1.4);
+        display.tell(r, t('回到賽道', 'Back to track'), '', 1.4);
       } else if (r && what === 'camera') r.nextView();
       else if (r && TO_CAR.has(what)) r.bus.emit('action', what);
     } else if (scene === 'result' && seat === seats.host) {
@@ -229,19 +230,19 @@ export function createParty(ctx, { done }) {
   function lines(seat, r) {
     if (scene === 'lobby') {
       const mine = seat === seats.host, about = CARS[seat.car].about;
-      const b = waiting !== null ? `${waiting} 秒後開始` : seat.ready ? '等待其他玩家' : seats.present().length < 2 ? '請朋友也掃描 QR 碼' : '左右選車，上下換色';
-      return [about.name, mine ? `${b}　比賽 ${rules.laps} 圈` : b, [seat.ready ? '取消準備' : '準備', '', mine ? '圈數 −' : '', mine ? '圈數 ＋' : '']];
+      const b = waiting !== null ? t(`${waiting} 秒後開始`, `Starts in ${waiting} s`) : seat.ready ? t('等待其他玩家', 'Waiting for the others') : seats.present().length < 2 ? t('請朋友也掃描 QR 碼', 'Ask a friend to scan too') : t('左右選車，上下換色', '◀ ▶ car, ▲ ▼ colour');
+      return [about.name, mine ? t(`${b}　比賽 ${rules.laps} 圈`, `${b}　${laps(rules.laps)}`) : b, [seat.ready ? t('取消準備', 'Not ready') : t('準備', 'Ready'), '', mine ? t('圈數 −', 'Laps −') : '', mine ? t('圈數 ＋', 'Laps +') : '']];
     }
-    if (scene === 'loading') return ['準備起跑', '把手機打橫握好', []];
-    if (!r) return ['比賽進行中', '下一場就會加入', []];
+    if (scene === 'loading') return [t('準備起跑', 'Get ready'), t('把手機打橫握好', 'Hold the phone sideways'), []];
+    if (!r) return [t('比賽進行中', 'Race in progress'), t('下一場就會加入', 'You join the next one'), []];
     if (scene === 'result') {
       const mine = seat === seats.host;
-      return [r.finished ? `第 ${r.place} 名` : '未完賽', `${r.finished ? lapClock(r.finished.time, 3) : ''}　累計 ${seat.points} 分`.trim(), mine ? ['再來一場', '回大廳'] : []];
+      return [r.finished ? place(r.place) : t('未完賽', 'Did not finish'), t(`${r.finished ? lapClock(r.finished.time, 3) : ''}　累計 ${seat.points} 分`, `${r.finished ? lapClock(r.finished.time, 3) : ''}　${seat.points} pts in all`).trim(), mine ? [t('再來一場', 'Race again'), t('回大廳', 'Back to lobby')] : []];
     }
-    if (stage.paused) return ['比賽暫停', '等電腦繼續比賽', []];
-    if (number !== null && number > 0) return [String(number), '可以先踩油門', []];
-    if (r.finished) return [`第 ${r.place} 名`, lapClock(r.finished.time, 3), []];
-    return [`${r.place}/${stage.racers.length}`, `第 ${Math.min(rules.laps, r.laps + 1)}/${rules.laps} 圈`, []];
+    if (stage.paused) return [t('比賽暫停', 'Race paused'), t('等電腦繼續比賽', 'Continue on the computer'), []];
+    if (number !== null && number > 0) return [String(number), t('可以先踩油門', 'You can rev the engine now'), []];
+    if (r.finished) return [place(r.place), lapClock(r.finished.time, 3), []];
+    return [`${r.place}/${stage.racers.length}`, t(`第 ${Math.min(rules.laps, r.laps + 1)}/${rules.laps} 圈`, `Lap ${Math.min(rules.laps, r.laps + 1)}/${rules.laps}`), []];
   }
   function tell(seat, now = false) {
     if (!seat.taken || seat.desk || !seat.on) return;
@@ -294,7 +295,7 @@ export function createParty(ctx, { done }) {
     if (!r) return;
     if (name === 'camera') r.nextView();
     else if (TO_CAR.has(name)) r.bus.emit('action', name);
-    if (name === 'reset') display.tell(r, '回到賽道', '', 1.4);
+    if (name === 'reset') display.tell(r, t('回到賽道', 'Back to track'), '', 1.4);
   }
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

@@ -5,6 +5,7 @@ import { CARS } from '../car/garage.js';
 import { el, slot } from '../ui/dom.js';
 import { gap, lapClock } from '../ui/format.js';
 import { partsFor } from './views.js';
+import { laps, place, t } from '../core/lang.js';
 
 const NAMES = 160; // m, how far names over cars are shown
 const STEP = 9; // m between points of the map
@@ -146,7 +147,7 @@ export function createDisplay(ctx, stage, seats, rules) {
     node: root, tell,
     count(step) {
       for (const { count } of huds) {
-        count.textContent = step > 0 ? String(step) : step === 0 ? '出發' : '';
+        count.textContent = step > 0 ? String(step) : step === 0 ? t('出發', 'GO') : '';
         count.classList.toggle('is-go', step === 0);
         count.classList.remove('is-on');
         void count.offsetWidth; // begins the movement anew
@@ -171,17 +172,17 @@ export function createDisplay(ctx, stage, seats, rules) {
         h.who(seats.title(r.seat));
         h.place(String(r.place));
         h.of(`/${n}`);
-        h.lap(r.finished ? '完賽' : `第 ${Math.min(rules.laps, Math.max(1, r.laps + 1))}/${rules.laps} 圈`);
+        h.lap(r.finished ? t('完賽', 'Finished') : t(`第 ${Math.min(rules.laps, Math.max(1, r.laps + 1))}/${rules.laps} 圈`, `Lap ${Math.min(rules.laps, Math.max(1, r.laps + 1))}/${rules.laps}`));
         h.time(lapClock(r.finished ? r.finished.time : field.clock, r.finished ? 3 : 1));
-        h.gap(field.phase === 'grid' ? '' : ahead ? `前車 ${gap(field.behind(r, ahead))}` : behind ? `領先 ${field.behind(behind, r).toFixed(2)}` : '');
+        h.gap(field.phase === 'grid' ? '' : ahead ? t(`前車 ${gap(field.behind(r, ahead))}`, `Ahead ${gap(field.behind(r, ahead))}`) : behind ? t(`領先 ${field.behind(behind, r).toFixed(2)}`, `Lead ${field.behind(behind, r).toFixed(2)}`) : '');
         h.speed(String(Math.round(Math.abs(state.speed) * 3.6)));
         h.gear(state.gear < 0 ? 'R' : state.gear === 0 ? 'N' : String(state.gear));
         // What has to be put right stays; the rest leaves by itself.
         const lost = !r.seat.desk && !r.seat.live && field.phase !== 'done';
-        const urgent = lost ? '手機離線' : state.wrongWay && !r.finished ? '逆向行駛' : '';
-        if (urgent) { h.title(urgent); h.line(lost ? '重新打開手機上的頁面就能繼續' : '請迴轉'); }
+        const urgent = lost ? t('手機離線', 'Phone offline') : state.wrongWay && !r.finished ? t('逆向行駛', 'Wrong way') : '';
+        if (urgent) { h.title(urgent); h.line(lost ? t('重新打開手機上的頁面就能繼續', 'Open the page on the phone again to go on') : t('請迴轉', 'Turn around')); }
         const last = !urgent && r.finished && left !== null && now > h.until;
-        if (last) { h.title(`第 ${r.place} 名`); h.line(`等其他人完賽，還有 ${Math.ceil(left)} 秒`); }
+        if (last) { h.title(place(r.place)); h.line(t(`等其他人完賽，還有 ${Math.ceil(left)} 秒`, `Waiting for the others, ${Math.ceil(left)} s left`)); }
         h.news.classList.toggle('is-on', !!urgent || last || now < h.until);
         h.news.classList.toggle('is-urgent', !!urgent);
         names(h, stage.views.rects[i]);
@@ -190,7 +191,7 @@ export function createDisplay(ctx, stage, seats, rules) {
       if (corner) field.order.forEach((r, i) => {
         rows[i].li.style.setProperty('--mine', r.seat.color);
         rows[i].who(`${i + 1}　${r.seat.name}`);
-        rows[i].gap(r.finished ? lapClock(r.finished.time, 3) : i ? gap(field.behind(r, field.order[0])) : `第 ${Math.min(rules.laps, r.laps + 1)}/${rules.laps} 圈`);
+        rows[i].gap(r.finished ? lapClock(r.finished.time, 3) : i ? gap(field.behind(r, field.order[0])) : t(`第 ${Math.min(rules.laps, r.laps + 1)}/${rules.laps} 圈`, `Lap ${Math.min(rules.laps, r.laps + 1)}/${rules.laps}`));
       });
     },
   };
@@ -201,9 +202,9 @@ export function createResult(stage, seats, rules, tiles) {
   const { field } = stage, node = el('div', 'pt-result'), box = el('section', 'pt-box'), table = el('table');
   const first = field.order[0], quickest = Math.min(...field.order.map((r) => r.best)), several = field.order.some((r) => r.seat.races > 1);
   const head = el('header');
-  head.append(el('h1', '', first.finished ? `${first.seat.name} 獲勝` : '比賽結束'), el('p', '', `${rules.laps} 圈　${field.order.length} 位玩家`));
+  head.append(el('h1', '', first.finished ? t(`${first.seat.name} 獲勝`, `${first.seat.name} wins`) : t('比賽結束', 'Race over')), el('p', '', t(`${rules.laps} 圈　${field.order.length} 位玩家`, `${laps(rules.laps)}　${field.order.length} players`)));
   const top = el('tr');
-  for (const name of ['', '玩家', '車款', '總時間', '差距', '最快圈', '得分', ...(several ? ['總分'] : [])]) top.append(el('th', '', name));
+  for (const name of ['', t('玩家', 'Player'), t('車款', 'Car'), t('總時間', 'Time'), t('差距', 'Gap'), t('最快圈', 'Best lap'), t('得分', 'Points'), ...(several ? [t('總分', 'Total')] : [])]) top.append(el('th', '', name));
   table.append(top);
   field.order.forEach((r, i) => {
     const row = el('tr'), who = el('td', 'pt-winner', r.seat.name);
@@ -213,7 +214,7 @@ export function createResult(stage, seats, rules, tiles) {
     cell(r.finished ? String(i + 1) : '–', 'pt-rank');
     row.append(who);
     cell(CARS[r.car].about.name, 'pt-model');
-    cell(r.finished ? lapClock(r.finished.time, 3) : '未完賽');
+    cell(r.finished ? lapClock(r.finished.time, 3) : t('未完賽', 'Did not finish'));
     cell(!r.finished || !i ? '' : gap(r.finished.time - first.finished.time, 3));
     cell(Number.isFinite(r.best) ? lapClock(r.best, 3) : lapClock(0, 3), r.best === quickest && Number.isFinite(quickest) ? 'is-quickest' : '');
     cell(`+${r.points}`);

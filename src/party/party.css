@@ -32,6 +32,7 @@
 .pt-swatch { width: 1.7em; height: 1.1em; transform: var(--slant); box-shadow: 0 0 0 2px rgba(247, 244, 238, 0.6); }
 .pt-seat .hd-spec-bars { margin-top: auto; gap: calc(5 * var(--u)); }
 .pt-seat .hd-spec-bars div { grid-template-columns: 2.4em 1fr; font-size: max(13px, calc(20 * var(--u))); gap: calc(10 * var(--u)); }
+.hd:lang(en) .pt-seat .hd-spec-bars div { grid-template-columns: 2.9em 1fr; }
 .pt-seat .hd-spec-bars i { height: max(5px, calc(9 * var(--u))); }
 .pt-seat strong { margin: calc(8 * var(--u)) calc(-22 * var(--u)) calc(-18 * var(--u)); padding: calc(7 * var(--u)) calc(22 * var(--u)); background: rgba(247, 244, 238, 0.12); font-size: max(16px, calc(26 * var(--u))); font-weight: 900; }
 .pt-seat.is-ready strong { background: var(--mine); color: var(--ink); text-shadow: none; }

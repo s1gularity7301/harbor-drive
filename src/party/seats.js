@@ -2,6 +2,7 @@
 // name, car and points for as long as the party lasts, also while its phone is away.
 import { CARS } from '../car/garage.js';
 import { PAINTS } from '../car/materials.js';
+import { t } from '../core/lang.js';
 
 export const COLORS = ['#ff8a4a', '#3dbbff', '#63dd94', '#d29bff'];
 export const DESK = 3; // the seat of the keyboard; phones are given the lower ones first
@@ -23,7 +24,7 @@ export function createSeats(ctx, hear) {
   }));
 
   const taken = () => seats.filter((s) => s.taken);
-  const label = (seat) => (seat.desk ? '鍵盤' : `${seat.index + 1}P`);
+  const label = (seat) => (seat.desk ? t('鍵盤', 'Keyboard') : `${seat.index + 1}P`);
   // Cars are told apart by colour first, so nobody starts in one that is on the grid already.
   const free = (seat, paint) => !seats.some((s) => s !== seat && s.taken && s.paint === paint);
   function dressUp(seat) {
@@ -32,7 +33,7 @@ export function createSeats(ctx, hear) {
   }
   function sit(seat, desk) {
     if (seat.taken) return;
-    Object.assign(seat, { taken: true, desk, ready: desk, points: 0, races: 0, name: desk ? '電腦玩家' : `玩家 ${seat.index + 1}` });
+    Object.assign(seat, { taken: true, desk, ready: desk, points: 0, races: 0, name: desk ? t('電腦玩家', 'PC player') : t(`玩家 ${seat.index + 1}`, `Player ${seat.index + 1}`) });
     seat.hands = desk ? input : createHands();
     dressUp(seat);
   }
@@ -52,7 +53,7 @@ export function createSeats(ctx, hear) {
         else if (what === 'away') seat.live = false;
         else if (what.startsWith('name:')) {
           const name = [...what.slice(5).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim()].slice(0, LONGEST).join('');
-          seat.name = name || `玩家 ${seat.index + 1}`;
+          seat.name = name || t(`玩家 ${seat.index + 1}`, `Player ${seat.index + 1}`);
         }
         hear(seat, what);
       });

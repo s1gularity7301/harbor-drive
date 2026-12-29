@@ -3,60 +3,63 @@
 import { CARS } from '../car/garage.js';
 import { CAR } from '../core/carSpec.js';
 import { DAYTIMES } from '../core/daytime.js';
+import { english, t } from '../core/lang.js';
 
 const KEY = 'harbor-drive.settings';
 
 export const VOLUMES = [
-  ['master', '主音量'], ['engine', '引擎'], ['tyres', '輪胎'], ['ambience', '環境'], ['effects', '音效'],
+  ['master', t('主音量', 'Master')], ['engine', t('引擎', 'Engine')], ['tyres', t('輪胎', 'Tyres')], ['ambience', t('環境', 'Surroundings')], ['effects', t('音效', 'Effects')],
 ];
-export const TIERS = [['auto', '自動'], ['lite', '極速'], ['low', '低'], ['medium', '中'], ['high', '高']];
+export const TIERS = [['auto', t('自動', 'Auto')], ['lite', t('極速', 'Lite')], ['low', t('低', 'Low')], ['medium', t('中', 'Medium')], ['high', t('高', 'High')]];
 export const TIMES = Object.entries(DAYTIMES).map(([id, { label }]) => [id, label]);
 export const CARLIST = Object.entries(CARS).map(([id, { about }]) => [id, about.name]);
-export const ASSISTS = [['arcade', '街機'], ['sport', '運動'], ['sim', '擬真']];
+export const ASSISTS = [['arcade', t('街機', 'Arcade')], ['sport', t('運動', 'Sport')], ['sim', t('擬真', 'Simulation')]];
 // How fast a held steering key builds up; the same names as in physics.
-export const KEYFEELS = [['soft', '柔和'], ['normal', '標準'], ['quick', '靈敏']];
-export const BLURS = [['off', '關'], ['short', '短'], ['long', '長']];
-export const GEARBOXES = [['auto', '自排'], ['manual', '手排']];
-export const LINES = [['full', '全程'], ['brake', '只顯示煞車'], ['off', '關閉']];
+export const KEYFEELS = [['soft', t('柔和', 'Soft')], ['normal', t('標準', 'Standard')], ['quick', t('靈敏', 'Quick')]];
+// Each under its own name, whichever is spoken now.
+export const LANGUAGES = [['zh', '中文'], ['en', 'English']];
+export const BLURS = [['off', t('關', 'Off')], ['short', t('短', 'Short')], ['long', t('長', 'Long')]];
+export const GEARBOXES = [['auto', t('自排', 'Automatic')], ['manual', t('手排', 'Manual')]];
+export const LINES = [['full', t('全程', 'Full')], ['brake', t('只顯示煞車', 'Braking only')], ['off', t('關閉', 'Off')]];
 // One line about the focused choice.
 export const HELP = {
   assist: {
-    arcade: '轉向、牽引力與甩尾都有大幅輔助，按鍵也能輕鬆過彎。',
-    sport: '保留部分穩定與牽引力控制，車尾比較活，需要自己收一點。',
-    sim: '關閉穩定與牽引力控制，油門和方向全靠自己拿捏。',
+    arcade: t('轉向、牽引力與甩尾都有大幅輔助，按鍵也能輕鬆過彎。', 'Strong help with steering, traction and drifts. Corners are easy even with keys.'),
+    sport: t('保留部分穩定與牽引力控制，車尾比較活，需要自己收一點。', 'Some stability and traction control stays. The tail is livelier and needs catching.'),
+    sim: t('關閉穩定與牽引力控制，油門和方向全靠自己拿捏。', 'No stability or traction control. Throttle and steering are all yours.'),
   },
   keyFeel: {
-    soft: '按住方向鍵時轉得比較慢，高速微調最穩。',
-    normal: '輕點小幅修正，按住逐漸加深。',
-    quick: '方向鍵反應更快，連續左右彎比較跟手。',
+    soft: t('按住方向鍵時轉得比較慢，高速微調最穩。', 'Held keys turn the wheel more slowly: the calmest at high speed.'),
+    normal: t('輕點小幅修正，按住逐漸加深。', 'Tap for small corrections, hold to turn further.'),
+    quick: t('方向鍵反應更快，連續左右彎比較跟手。', 'Keys react faster, for quick left-right bends.'),
   },
-  gearbox: { auto: '自動換檔，專心踩油門和煞車就好。', manual: '用 E / Q（手把 RB / LB）升降檔。' },
+  gearbox: { auto: t('自動換檔，專心踩油門和煞車就好。', 'Shifts by itself, so you can mind throttle and brake.'), manual: t('用 E / Q（手把 RB / LB）升降檔。', 'Shift with E / Q (RB / LB on a gamepad).') },
   line: {
-    full: '整圈顯示建議路線：綠色可直接過彎，黃色收油，紅色重踩煞車。',
-    brake: '只在需要收油或煞車的路段出現黃色與紅色。',
-    off: '不顯示行車線，彎道建議速度也一併隱藏。',
+    full: t('整圈顯示建議路線：綠色可直接過彎，黃色收油，紅色重踩煞車。', 'Shows the line all the way round: green means go, yellow means lift, red means brake hard.'),
+    brake: t('只在需要收油或煞車的路段出現黃色與紅色。', 'Appears in yellow and red only where you should lift or brake.'),
+    off: t('不顯示行車線，彎道建議速度也一併隱藏。', 'No driving line and no suggested corner speeds.'),
   },
   tier: {
-    auto: '讓遊戲依這台電腦自己決定。',
-    lite: '給沒有顯示卡的電腦：畫面最簡單，換取順暢。',
-    low: '給內建顯示晶片的電腦。',
-    medium: '給一般的獨立顯示卡。',
-    high: '給效能好的顯示卡，畫面全開。',
+    auto: t('讓遊戲依這台電腦自己決定。', 'The game picks what suits this computer.'),
+    lite: t('給沒有顯示卡的電腦：畫面最簡單，換取順暢。', 'For computers without a graphics card: the simplest picture, kept smooth.'),
+    low: t('給內建顯示晶片的電腦。', 'For computers with integrated graphics.'),
+    medium: t('給一般的獨立顯示卡。', 'For an ordinary graphics card.'),
+    high: t('給效能好的顯示卡，畫面全開。', 'For a strong graphics card, everything on.'),
   },
   daytime: {
-    afternoon: '斜陽下的漁港，視線最清楚。',
-    sunset: '太陽貼近海面，整座小鎮染成橘紅色。',
-    night: '路燈、招牌與窗戶亮起，靠車燈照路。',
-    dawn: '清冷的晨光，山腰和海面帶著薄霧。',
+    afternoon: t('斜陽下的漁港，視線最清楚。', 'The port in low sunshine, with the clearest view.'),
+    sunset: t('太陽貼近海面，整座小鎮染成橘紅色。', 'The sun touches the sea and paints the town orange.'),
+    night: t('路燈、招牌與窗戶亮起，靠車燈照路。', 'Street lamps, signs and windows glow. Your headlights show the way.'),
+    dawn: t('清冷的晨光，山腰和海面帶著薄霧。', 'Cool first light, with mist over the hills and the sea.'),
   },
   volume: {
-    master: '所有聲音的總音量。', engine: '引擎、渦輪與排氣聲。', tyres: '胎噪與打滑聲。',
-    ambience: '海浪、風聲與小鎮環境音。', effects: '撞擊、喇叭等音效。',
+    master: t('所有聲音的總音量。', 'The level of everything.'), engine: t('引擎、渦輪與排氣聲。', 'Engine, turbo and exhaust.'), tyres: t('胎噪與打滑聲。', 'Road noise and squeal.'),
+    ambience: t('海浪、風聲與小鎮環境音。', 'Waves, wind and the sounds of the town.'), effects: t('撞擊、喇叭等音效。', 'Impacts, horn and the like.'),
   },
 };
 const PAINTS = [
-  ['#b3121b', '鳥居紅'], ['#e9e7e0', '珍珠白'], ['#14304f', '深海藍'],
-  ['#e0a100', '浮標黃'], ['#2f4a3c', '松葉綠'], ['#16181b', '墨黑'],
+  ['#b3121b', t('鳥居紅', 'Torii Red')], ['#e9e7e0', t('珍珠白', 'Pearl White')], ['#14304f', t('深海藍', 'Deep Sea Blue')],
+  ['#e0a100', t('浮標黃', 'Buoy Yellow')], ['#2f4a3c', t('松葉綠', 'Pine Needle Green')], ['#16181b', t('墨黑', 'Ink Black')],
 ];
 
 export function createSettings(ctx) {
@@ -69,7 +72,8 @@ export function createSettings(ctx) {
   const save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
-    } catch { /* private mode: settings last for this visit */ }
+      return true;
+    } catch { return false; /* private mode: settings last for this visit */ }
   };
 
   const audio = () => ctx.modules?.audio;
@@ -77,7 +81,7 @@ export function createSettings(ctx) {
   const guide = () => ctx.modules?.guide;
   const paintTarget = () => {
     const car = ctx.modules?.car;
-    return [car?.exterior, car].find((t) => typeof t?.setPaint === 'function');
+    return [car?.exterior, car].find((part) => typeof part?.setPaint === 'function');
   };
 
   const api = {
@@ -184,14 +188,17 @@ export function createSettings(ctx) {
     tier: () => (ctx.quality?.auto ? 'auto' : ctx.quality?.tier ?? 'high'),
     autoNote() {
       const name = TIERS.find(([id]) => id === ctx.quality?.tier)?.[1];
-      return ctx.quality?.auto && name ? `目前自動選了「${name}」。` : '';
+      return ctx.quality?.auto && name ? t(`目前自動選了「${name}」。`, ` Right now that is “${name}”.`) : '';
     },
     daytime: () => ctx.daytime?.id ?? 'afternoon',
     // quality.js reads the address first and the saved choice second.
     // The sky is painted while loading, so another time of day loads the page again too.
-    applyLook(tier, daytime) {
+    // So does the language, which index.html settles.
+    language: () => (english ? 'en' : 'zh'),
+    applyLook(tier, daytime, language = api.language()) {
       const url = new URL(location.href);
       data.daytime = daytime;
+      data.language = language;
       url.searchParams.delete('time');
       if (tier === api.tier()) {
         // only the time of day changes
@@ -202,7 +209,8 @@ export function createSettings(ctx) {
         data.quality = tier;
         url.searchParams.set('quality', tier);
       }
-      save();
+      url.searchParams.delete('lang');
+      if (!save()) url.searchParams.set('lang', language);
       location.assign(url);
     },
     restore() {

@@ -1,58 +1,81 @@
 # Harbor Drive
 
-**[▶ 直接在瀏覽器玩 / Play in the browser](https://harbor-drive.marcus-2002.workers.dev)**
+**[▶ Play it now in your browser](https://play.harbor-drive.workers.dev)** · free, no install, no account · [繁體中文說明](README.zh-TW.md)
 
-在日本海邊漁港小鎮奔馳的賽車遊戲，用瀏覽器就能玩。五台原創超跑、一條環狀賽道，可以用鍵盤、手把，或把手機當成方向盤。
+Drive original hypercars through a Japanese fishing port, up a mountain road and across a sea bridge. Use a keyboard, a gamepad, or **turn your phone into the steering wheel**.
 
-*A racing game set in a Japanese fishing port, made with three.js. It runs in the browser; the interface is in Traditional Chinese. To run your own copy on Windows, install Node.js and start `play.bat`.*
+![Harbour straight](docs/pictures/harbour.jpg)
 
-![漁港直線](docs/pictures/harbour.jpg)
+## What makes it special
 
-## 可以玩什麼
+### 📱 Your phone is the steering wheel
+Scan a QR code and drive. There is no app and no pairing menu. Turn the phone to steer, use your thumbs for throttle and brake, and feel it shake when you hit something. The phone talks straight to your computer.
 
-- 單人計時、路段挑戰和技巧分數，路面有建議行車線：綠色直接過，紅色重踩煞車
-- 手機當方向盤：掃 QR 碼就能連，轉動手機就是轉向
-- 多人同樂：最多四個人各拿一支手機，在同一個螢幕上比賽，可以設定圈數，賽後有排名和積分
-- 畫質從高到精簡，沒有獨立顯示卡的電腦也能選低畫質
+![Phone as a steering wheel](docs/pictures/phone.jpg)
 
-## 下載到電腦玩
+### 👥 Four phones, one screen
+Everyone brings a phone, scans the same code and picks a car. Up to four players race in split screen, with laps, places and points. Nobody needs to own a controller.
 
-1. 安裝 [Node.js](https://nodejs.org) 22.12 以上的版本
-2. 在這個頁面按 **Code → Download ZIP**，解壓縮
-3. Windows 執行 `play.bat`；其他系統在資料夾裡執行 `npm ci`，再執行 `npm start`
+![Four players](docs/pictures/party.jpg)
 
-第一次啟動會下載約 80 MB 的程式庫並建立遊戲，之後就很快。遊戲在 http://localhost:4173 。
+### 💻 Made for old computers too
+Four quality levels, and the game picks one for your computer by itself. *Low* is built for integrated graphics. *Lite* is for computers without any graphics card at all. No gaming PC, no console, no huge download: the whole game is under 6 MB.
 
-手機要和電腦在同一個 Wi-Fi。掃碼後瀏覽器會出現連線警告，因為那是你自己電腦上的頁面，按「顯示詳細資訊」再繼續即可。第一次使用時，Windows 防火牆可能會詢問，要允許 Node.js 使用私人網路。
+### 🎨 Everything is made in code
+No asset packs, no downloaded models, no picture or sound files. Cars, town, sea, sky, textures and engine sounds all come from the game's own code, drawn with [three.js](https://threejs.org).
 
-## 操作
+### 🏁 And the driving
+- A driving line on the road: green means go, yellow means lift, red means brake hard
+- Five original hypercars, each with its own engine, sound and handling
+- Speed traps, speed zones, drift zones and skill chains
+- Rewind, when a corner goes wrong
+- Afternoon, sunset, night and dawn
+- English and Traditional Chinese
 
-| | 鍵盤 | 手把 |
+| | |
+|---|---|
+| ![Sunset](docs/pictures/sunset.jpg) | ![Night](docs/pictures/night.jpg) |
+
+## Controls
+
+| | Keyboard | Gamepad |
 |---|---|---|
-| 油門、煞車 | ↑ ↓ 或 W S | RT、LT |
-| 轉向 | ← → 或 A D | 左搖桿 |
-| 手煞車 | 空白鍵 | A |
-| 全螢幕 | F | |
+| Throttle, brake | ↑ ↓ or W S | RT, LT |
+| Steer | ← → or A D | Left stick |
+| Handbrake | Space | A |
+| Rewind | R | Y |
+| Camera | C | X |
+| Full screen | F | |
 
-其他按鍵請看遊戲裡的「操作說明」。
+The rest is under **Controls** in the game.
 
-## 放到網路上
+## Run your own copy
 
-整個遊戲（包括手機連線）放在 Cloudflare 的免費方案。這個專案一更新，網站就會自動跟著更新。要另外架一份的話：
+1. Install [Node.js](https://nodejs.org) 22.12 or newer.
+2. On this page choose **Code → Download ZIP** and unpack it.
+3. On Windows start `play.bat`. On other systems run `npm ci`, then `npm start` in the folder.
 
-1. 在 Cloudflare 的 Workers & Pages 建立應用程式，連接你的 GitHub 專案，名稱用 `harbor-drive`
-2. Build command 填 `npm run web`，Deploy command 填 `npx wrangler deploy`
+The first start downloads about 80 MB of libraries and builds the game, which then runs at http://localhost:4173.
 
-`npm run web` 也會產生可以上傳到 itch.io 的 `release/harbor-drive-web.zip`。這類網站只能放檔案，手機要靠上面的網址配對，所以要先告訴它（PowerShell）：
+Phone and computer have to be on the same Wi-Fi. Your own copy uses a certificate your computer made itself, so the phone shows a warning once: choose “Show Details” and go on. Windows may ask whether Node.js may use private networks; allow it.
+
+## Put it online
+
+The game, phones included, runs on Cloudflare's free plan:
+
+1. In Cloudflare's Workers & Pages create an application from your copy of this repository. Give it the `name` that is in `wrangler.jsonc`.
+2. Build command `npm run web`, deploy command `npx wrangler deploy`.
+
+`npm run web` also makes `release/harbor-drive-web.zip` for sites such as itch.io. Those only store files, so tell the build where the phones can meet (PowerShell):
 
 ```powershell
-$env:ONLINE = 'https://harbor-drive.marcus-2002.workers.dev'; npm run web
+$env:ONLINE = 'https://play.harbor-drive.workers.dev'; npm run web
 ```
 
-手機和電腦配對之後是直接互連，操控資料不經過伺服器。兩者在同一個 Wi-Fi 最穩；手機用行動網路時不一定連得上。
+Once paired, phone and computer are linked directly; what you steer does not pass through a server. The same Wi-Fi works best. Over mobile data the link may fail.
 
-## 開發
+## Development
 
-`npm run dev` 開啟開發版（5173）。架構寫在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+`npm run dev` opens the development version on port 5173. How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-使用 [three.js](https://threejs.org)（MIT）、[postprocessing](https://github.com/pmndrs/postprocessing)（Zlib）和 [n8ao](https://github.com/N8python/n8ao)（CC0）。
+Made with [three.js](https://threejs.org) (MIT), [postprocessing](https://github.com/pmndrs/postprocessing) (Zlib) and [n8ao](https://github.com/N8python/n8ao) (CC0). All cars, places and names are invented, and the game is not connected with any car maker or other game.

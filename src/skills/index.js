@@ -2,6 +2,7 @@
 // seconds raises what the whole chain is worth, and a hard crash loses it.
 // Contract: docs/ARCHITECTURE.md, "Skills, challenges and the rewind".
 import { mod } from '../core/math.js';
+import { t } from '../core/lang.js';
 
 const KEY = 'harbor-drive.skills';
 const HOLD = 3.2; // s without a skill, after which the chain is paid out
@@ -13,10 +14,10 @@ const DEG = Math.PI / 180;
 // Skills that last: points a second while they do, then a name for how far they went.
 // ranks: [points, name], the highest one reached counts.
 const LASTING = {
-  drift: { ranks: [[0, '甩尾'], [500, '精彩甩尾'], [1200, '極限甩尾']] },
-  speed: { ranks: [[0, '高速'], [260, '超高速'], [700, '極速狂飆']] },
-  wall: { ranks: [[0, '貼牆疾駛'], [220, '驚險貼牆']] },
-  smoke: { ranks: [[0, '燒胎']] },
+  drift: { ranks: [[0, t('甩尾', 'Drift')], [500, t('精彩甩尾', 'Great Drift')], [1200, t('極限甩尾', 'Ultimate Drift')]] },
+  speed: { ranks: [[0, t('高速', 'Speed')], [260, t('超高速', 'High Speed')], [700, t('極速狂飆', 'Flat Out')]] },
+  wall: { ranks: [[0, t('貼牆疾駛', 'Close Shave')], [220, t('驚險貼牆', 'Daring Shave')]] },
+  smoke: { ranks: [[0, t('燒胎', 'Burnout')]] },
 };
 
 export function createSkills(ctx) {
@@ -188,11 +189,11 @@ export function createSkills(ctx) {
 
       if (state.airborne) air += dt;
       else {
-        if (air > 0.38 && fast > 8) award(air > 0.8 ? '飛躍' : '騰空', Math.round(air * 250));
+        if (air > 0.38 && fast > 8) award(air > 0.8 ? t('飛躍', 'Big Air') : t('騰空', 'Airborne'), Math.round(air * 250));
         air = 0;
       }
       if (scattered) {
-        award('撞飛雜物', 40 * scattered);
+        award(t('撞飛雜物', 'Wreckage'), 40 * scattered);
         scattered = 0;
       }
 
@@ -205,16 +206,16 @@ export function createSkills(ctx) {
               const into = mod(bend.s - was, track.length);
               if (into >= move || state.offRoad || sinceHit < 2.5) continue;
               const share = v / bend.v;
-              if (share >= 1.12) award('極限過彎', 300);
-              else if (share >= 0.98) award('完美過彎', 200);
-              else if (share >= 0.88) award('漂亮過彎', 100);
+              if (share >= 1.12) award(t('極限過彎', 'Extreme Corner'), 300);
+              else if (share >= 0.98) award(t('完美過彎', 'Perfect Corner'), 200);
+              else if (share >= 0.88) award(t('漂亮過彎', 'Clean Corner'), 100);
             }
           }
         }
         was = s;
         const name = sections.find((one) => s >= one.s0 && s < one.s1)?.name ?? section;
         if (name !== section) {
-          if (section && clean && fast > 15) award('零碰撞路段', 150);
+          if (section && clean && fast > 15) award(t('零碰撞路段', 'Clean Section'), 150);
           section = name;
           clean = true;
         }

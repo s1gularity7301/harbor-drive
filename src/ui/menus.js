@@ -6,43 +6,44 @@ import { lapClock } from './format.js';
 import { drawQr } from './qr.js';
 import { starRow } from './flow.js';
 import { KINDS, UNITS } from '../stunts/list.js';
-import { ASSISTS, BLURS, CARLIST, KEYFEELS, GEARBOXES, HELP, LINES, TIERS, TIMES, VOLUMES } from './settings.js';
+import { ASSISTS, BLURS, CARLIST, KEYFEELS, GEARBOXES, HELP, LANGUAGES, LINES, TIERS, TIMES, VOLUMES } from './settings.js';
+import { t } from '../core/lang.js';
 
-const TABS = { drive: '駕駛', stunts: '挑戰', car: '車輛', settings: '設定', phone: '手機操控', help: '操作說明' };
+const TABS = { drive: t('駕駛', 'Drive'), stunts: t('挑戰', 'Challenges'), car: t('車輛', 'Car'), settings: t('設定', 'Settings'), phone: t('手機操控', 'Phone'), help: t('操作說明', 'Controls') };
 
-const ROUTES = { usb: '傳輸線', hotspot: '手機熱點', wifi: 'Wi-Fi', lan: '網路線', other: '其他' };
+const ROUTES = { usb: t('傳輸線', 'USB cable'), hotspot: t('手機熱點', 'Phone hotspot'), wifi: 'Wi-Fi', lan: t('網路線', 'Network cable'), other: t('其他', 'Other') };
 // On a public site the phone page has a real certificate and finds the game by itself.
 const PAIRING = __WEB__ ? [
-  ['連網', '手機和電腦連同一個 Wi-Fi，延遲最小，也最容易連上。'],
-  ['掃碼', '用手機相機掃描 QR 碼，點出現的連結。'],
-  ['開始', '照手機上的說明打開直向鎖定，按「開始」。'],
+  [t('連網', 'Connect'), t('手機和電腦連同一個 Wi-Fi，延遲最小，也最容易連上。', 'Put the phone and the computer on the same Wi-Fi. That is the fastest and most reliable way.')],
+  [t('掃碼', 'Scan'), t('用手機相機掃描 QR 碼，點出現的連結。', 'Scan the QR code with the phone’s camera and open the link.')],
+  [t('開始', 'Start'), t('照手機上的說明打開直向鎖定，按「開始」。', 'Turn on portrait lock as shown on the phone, then tap “Start”.')],
 ] : [
-  ['接線', '用傳輸線把 iPhone 接上電腦，打開「設定 → 個人熱點 → 允許其他人加入」。'],
-  ['掃碼', '用 iPhone 相機掃描 QR 碼，點出現的連結。'],
-  ['放行', 'Safari 顯示連線警告時，按「顯示詳細資訊」，再按「參觀此網站」。這是電腦自己的頁面。'],
-  ['開始', '照手機上的說明打開直向鎖定，按「開始」。'],
+  [t('接線', 'Cable'), t('用傳輸線把 iPhone 接上電腦，打開「設定 → 個人熱點 → 允許其他人加入」。', 'Connect the iPhone to the computer with its cable and turn on Settings → Personal Hotspot → Allow Others to Join.')],
+  [t('掃碼', 'Scan'), t('用 iPhone 相機掃描 QR 碼，點出現的連結。', 'Scan the QR code with the iPhone’s camera and open the link.')],
+  [t('放行', 'Allow'), t('Safari 顯示連線警告時，按「顯示詳細資訊」，再按「參觀此網站」。這是電腦自己的頁面。', 'When Safari warns about the connection, tap “Show Details”, then “visit this website”. The page comes from your own computer.')],
+  [t('開始', 'Start'), t('照手機上的說明打開直向鎖定，按「開始」。', 'Turn on portrait lock as shown on the phone, then tap “Start”.')],
 ];
 
 // [what, keyboard, gamepad]
 const CONTROLS = [
-  ['駕駛', [
-    ['油門', ['W', '↑'], ['RT']], ['煞車 / 倒車', ['S', '↓'], ['LT']], ['轉向', ['A', 'D'], ['左搖桿']],
-    ['手煞車', ['空白鍵'], ['A']], ['升檔 / 降檔', ['E', 'Q'], ['RB', 'LB']], ['自排 / 手排', ['M'], []],
+  [t('駕駛', 'Drive'), [
+    [t('油門', 'Throttle'), ['W', '↑'], ['RT']], [t('煞車 / 倒車', 'Brake / reverse'), ['S', '↓'], ['LT']], [t('轉向', 'Steer'), ['A', 'D'], [t('左搖桿', 'Left stick')]],
+    [t('手煞車', 'Handbrake'), [t('空白鍵', 'Space')], ['A']], [t('升檔 / 降檔', 'Shift up / down'), ['E', 'Q'], ['RB', 'LB']], [t('自排 / 手排', 'Automatic / manual'), ['M'], []],
   ]],
-  ['視角', [
-    ['切換視角', ['C'], ['X']], ['回頭看', ['B'], ['按下右搖桿']], ['環顧', [], ['右搖桿']], ['拍照模式', ['P'], []],
+  [t('視角', 'Camera'), [
+    [t('切換視角', 'Change camera'), ['C'], ['X']], [t('回頭看', 'Look back'), ['B'], [t('按下右搖桿', 'Press right stick')]], [t('環顧', 'Look around'), [], [t('右搖桿', 'Right stick')]], [t('拍照模式', 'Photo mode'), ['P'], []],
   ]],
-  ['其他', [
-    ['倒帶（按住倒更遠）', ['R'], ['Y']], ['回到賽道', ['Backspace'], ['Back']], ['暫停', ['Esc'], ['Start']], ['行車線', ['G'], []],
-    ['喇叭', ['H'], ['按下左搖桿']], ['車燈', ['L'], []], ['靜音', ['N'], []], ['全螢幕', ['F', 'F11'], []],
+  [t('其他', 'Other'), [
+    [t('倒帶（按住倒更遠）', 'Rewind (hold for more)'), ['R'], ['Y']], [t('回到賽道', 'Back to track'), ['Backspace'], ['Back']], [t('暫停', 'Pause'), ['Esc'], ['Start']], [t('行車線', 'Driving line'), ['G'], []],
+    [t('喇叭', 'Horn'), ['H'], [t('按下左搖桿', 'Press left stick')]], [t('車燈', 'Headlights'), ['L'], []], [t('靜音', 'Mute'), ['N'], []], [t('全螢幕', 'Full screen'), ['F', 'F11'], []],
   ]],
 ];
 
 const PROMPTS = {
-  title: [[['↑', '↓', '←', '→'], ['十字鍵'], '選擇'], [['Enter'], ['A'], '確認']],
+  title: [[['↑', '↓', '←', '→'], [t('十字鍵', 'D-pad')], t('選擇', 'Select')], [['Enter'], ['A'], t('確認', 'Confirm')]],
   menu: [
-    [['↑', '↓'], ['十字鍵'], '選擇'], [['←', '→'], ['←', '→'], '調整'], [['Enter'], ['A'], '確認'],
-    [['Q', 'E'], ['LB', 'RB'], '切換分頁'], [['Esc'], ['B'], '返回'],
+    [['↑', '↓'], [t('十字鍵', 'D-pad')], t('選擇', 'Select')], [['←', '→'], ['←', '→'], t('調整', 'Adjust')], [['Enter'], ['A'], t('確認', 'Confirm')],
+    [['Q', 'E'], ['LB', 'RB'], t('切換分頁', 'Switch tab')], [['Esc'], ['B'], t('返回', 'Back')],
   ],
 };
 
@@ -76,13 +77,13 @@ function prompts(kind) {
 }
 
 // The mark: three slanted strokes, a wave running under a road.
-function wordmark(label = '午後') {
+function wordmark(label = t('午後', 'Afternoon')) {
   const mark = el('div', 'hd-wordmark');
   const strokes = el('i');
   strokes.append(el('b'), el('b'), el('b'));
   const words = el('h1');
   words.append(el('span', '', 'HARBOR'), el('span', '', 'DRIVE'));
-  mark.append(strokes, words, el('p', '', `海邊漁港小鎮　${label}試駕`));
+  mark.append(strokes, words, el('p', '', t(`海邊漁港小鎮　${label}試駕`, `A Japanese fishing port　${label}`)));
   return mark;
 }
 
@@ -135,10 +136,10 @@ export function createMenus(ctx, root, settings, actions) {
     return node;
   }
 
-  const paintRow = () => choice('車漆', settings.paints(), settings.paint, settings.setPaint,
-    { swatches: true, help: () => '選了立即套用，下次開啟時保留。' });
-  const carRow = () => choice('車款', CARLIST, settings.car, (id) => {
-    settings.setCar(id).then((done) => { if (!done) { actions.say('這台車載入失敗'); api.sync(); } });
+  const paintRow = () => choice(t('車漆', 'Paint'), settings.paints(), settings.paint, settings.setPaint,
+    { swatches: true, help: () => t('選了立即套用，下次開啟時保留。', 'Applied at once and kept for next time.') });
+  const carRow = () => choice(t('車款', 'Car'), CARLIST, settings.car, (id) => {
+    settings.setCar(id).then((done) => { if (!done) { actions.say(t('這台車載入失敗', 'This car could not be loaded')); api.sync(); } });
     layer.querySelector('.hd-spec')?.hdSync();
   }, { help: () => settings.about().text });
 
@@ -146,7 +147,7 @@ export function createMenus(ctx, root, settings, actions) {
   function specPanel() {
     const node = el('section', 'hd-spec');
     const name = el('h2'), kanji = el('i'), layout = el('p'), facts = el('dl'), bars = el('div', 'hd-spec-bars');
-    const fills = ['極速', '加速', '過彎', '煞車'].map((label) => {
+    const fills = [t('極速', 'Speed'), t('加速', 'Launch'), t('過彎', 'Grip'), t('煞車', 'Brakes')].map((label) => {
       const wrap = el('div'), rail = el('i'), fill = el('em'), value = el('b');
       rail.append(fill);
       wrap.append(el('span', '', label), rail, value);
@@ -163,7 +164,7 @@ export function createMenus(ctx, root, settings, actions) {
         fill.style.transform = `scaleX(${about.bars[i] / 10})`;
         value.textContent = about.bars[i].toFixed(1);
       });
-      facts.replaceChildren(...[['馬力', about.power, 'PS'], ['重量', about.weight, 'kg'], ['0–100', about.dash.toFixed(1), '秒'], ['極速', about.top, 'km/h']]
+      facts.replaceChildren(...[[t('馬力', 'Power'), about.power, 'PS'], [t('重量', 'Weight'), about.weight, 'kg'], ['0–100', about.dash.toFixed(1), t('秒', 's')], [t('極速', 'Top speed'), about.top, 'km/h']]
         .map(([label, value, unit]) => {
           const one = el('div'), number = el('dd', '', String(value));
           number.append(el('small', '', unit));
@@ -174,31 +175,31 @@ export function createMenus(ctx, root, settings, actions) {
     node.hdSync();
     return node;
   }
-  const assistRow = () => choice('駕駛輔助', ASSISTS, settings.assist, settings.setAssist, { help: (id) => HELP.assist[id] });
-  const keyRow = () => choice('鍵盤轉向', KEYFEELS, settings.keyFeel, settings.setKeyFeel, { help: (id) => HELP.keyFeel[id] });
-  const gearRow = () => choice('變速箱', GEARBOXES, settings.gearbox, settings.setGearbox, { help: (id) => HELP.gearbox[id] });
-  const lineRow = () => choice('行車線', LINES, settings.line, settings.setLine, { help: (id) => HELP.line[id] });
+  const assistRow = () => choice(t('駕駛輔助', 'Driving assists'), ASSISTS, settings.assist, settings.setAssist, { help: (id) => HELP.assist[id] });
+  const keyRow = () => choice(t('鍵盤轉向', 'Keyboard steering'), KEYFEELS, settings.keyFeel, settings.setKeyFeel, { help: (id) => HELP.keyFeel[id] });
+  const gearRow = () => choice(t('變速箱', 'Gearbox'), GEARBOXES, settings.gearbox, settings.setGearbox, { help: (id) => HELP.gearbox[id] });
+  const lineRow = () => choice(t('行車線', 'Driving line'), LINES, settings.line, settings.setLine, { help: (id) => HELP.line[id] });
 
   const screenState = () => !!ctx.fullscreen?.active;
 
   // toggle() has to run inside the click or key press itself, so it is called directly.
   function fullscreenTile() {
-    const node = button('全螢幕', () => ctx.fullscreen.toggle(), 'is-screen');
+    const node = button(t('全螢幕', 'Full screen'), () => ctx.fullscreen.toggle(), 'is-screen');
     const label = node.firstChild, icon = cornersIcon();
     node.prepend(icon);
-    node.append(el('span', '', '也可以按 F 鍵'));
+    node.append(el('span', '', t('也可以按 F 鍵', 'Or press F')));
     node.hdSync = () => {
       const on = screenState();
-      label.textContent = on ? '離開全螢幕' : '全螢幕';
+      label.textContent = on ? t('離開全螢幕', 'Exit full screen') : t('全螢幕', 'Full screen');
       icon.firstChild.setAttribute('d', on ? CORNERS.in : CORNERS.out);
     };
     node.hdSync();
     return node;
   }
 
-  const fullscreenRow = () => choice('全螢幕', [['off', '關閉'], ['on', '開啟']], () => (screenState() ? 'on' : 'off'),
+  const fullscreenRow = () => choice(t('全螢幕', 'Full screen'), [['off', t('關閉', 'Off')], ['on', t('開啟', 'On')]], () => (screenState() ? 'on' : 'off'),
     (id) => { if ((id === 'on') !== screenState()) ctx.fullscreen.toggle(); },
-    { help: () => '按 F 或 F11 也能切換；全螢幕時按住 Esc 可以離開。' });
+    { help: () => t('按 F 或 F11 也能切換；全螢幕時按住 Esc 可以離開。', 'F or F11 switch it as well. Hold Esc to leave full screen.') });
 
   function helpPanel() {
     const panel = el('aside', 'hd-help');
@@ -212,22 +213,22 @@ export function createMenus(ctx, root, settings, actions) {
     drive() {
       const page = el('div', 'hd-tiles');
       const state = ctx.modules?.vehicle?.state;
-      const go = button('繼續駕駛', actions.resume, 'is-large');
-      go.append(el('span', '', `本圈 ${lapClock(state?.lapTime, 1)}　最佳 ${lapClock(state?.bestLap, 3)}`));
-      const back = button('回到賽道', actions.reset);
-      back.append(el('span', '', '卡住或衝出路面時用'));
+      const go = button(t('繼續駕駛', 'Continue'), actions.resume, 'is-large');
+      go.append(el('span', '', t(`本圈 ${lapClock(state?.lapTime, 1)}　最佳 ${lapClock(state?.bestLap, 3)}`, `This lap ${lapClock(state?.lapTime, 1)}　Best ${lapClock(state?.bestLap, 3)}`)));
+      const back = button(t('回到賽道', 'Back to track'), actions.reset);
+      back.append(el('span', '', t('卡住或衝出路面時用', 'When stuck or off the road')));
       page.append(go);
       if (ctx.modules?.race?.start) {
-        const again = button('重新起跑', actions.restart);
-        again.append(el('span', '', '回到起點，再倒數一次'));
+        const again = button(t('重新起跑', 'Restart'), actions.restart);
+        again.append(el('span', '', t('回到起點，再倒數一次', 'Back to the line, new countdown')));
         page.append(again);
       }
       page.append(back);
       if (ctx.fullscreen?.supported) page.append(fullscreenTile());
       if (settings.has.line()) {
-        const names = () => `目前：${LINES.find(([id]) => id === settings.line())?.[1]}`;
+        const names = () => t(`目前：${LINES.find(([id]) => id === settings.line())?.[1]}`, `Now: ${LINES.find(([id]) => id === settings.line())?.[1]}`);
         const note = el('span', '', names());
-        const line = button('行車線', () => {
+        const line = button(t('行車線', 'Driving line'), () => {
           const i = LINES.findIndex(([id]) => id === settings.line());
           settings.setLine(LINES[(i + 1) % LINES.length][0]);
           note.textContent = names();
@@ -235,6 +236,9 @@ export function createMenus(ctx, root, settings, actions) {
         line.append(note);
         page.append(line);
       }
+      const home = button(t('回首頁', 'Title screen'), actions.home);
+      home.append(el('span', '', t('可以改玩多人', 'For multiplayer, too')));
+      page.append(home);
       return page;
     },
     car() {
@@ -256,39 +260,43 @@ export function createMenus(ctx, root, settings, actions) {
       const list = el('div', 'hd-list');
       const group = (title) => list.append(el('h2', '', title));
 
-      group('畫面');
-      let tier = settings.tier(), time = settings.daytime();
-      const apply = button('套用並重新載入', () => settings.applyLook(tier, time), 'is-apply');
+      group(t('畫面', 'Graphics'));
+      let tier = settings.tier(), time = settings.daytime(), language = settings.language();
+      const apply = button(t('套用並重新載入', 'Apply and reload'), () => settings.applyLook(tier, time, language), 'is-apply');
       const changed = () => {
-        apply.hidden = tier === settings.tier() && time === settings.daytime();
+        apply.hidden = tier === settings.tier() && time === settings.daytime() && language === settings.language();
         items = focusables();
       };
       apply.hidden = true;
-      list.append(choice('時段', TIMES, () => time, (id) => {
+      list.append(choice(t('時段', 'Time of day'), TIMES, () => time, (id) => {
         time = id;
         changed();
-      }, { help: (id) => `${HELP.daytime[id]}更改時段會重新載入頁面。` }));
-      list.append(choice('畫質', TIERS, () => tier, (id) => {
+      }, { help: (id) => t(`${HELP.daytime[id]}更改時段會重新載入頁面。`, `${HELP.daytime[id]} Changing it reloads the page.`) }));
+      list.append(choice(t('畫質', 'Quality'), TIERS, () => tier, (id) => {
         tier = id;
         changed();
-      }, { help: (id) => `${HELP.tier[id]}${id === 'auto' ? settings.autoNote() : ''}更改畫質會重新載入頁面。` }), apply);
+      }, { help: (id) => t(`${HELP.tier[id]}${id === 'auto' ? settings.autoNote() : ''}更改畫質會重新載入頁面。`, `${HELP.tier[id]}${id === 'auto' ? settings.autoNote() : ''} Changing it reloads the page.`) }));
+      list.append(choice(t('語言', 'Language'), LANGUAGES, () => language, (id) => {
+        language = id;
+        changed();
+      }, { help: () => t('遊戲和手機頁面都會換成這個語言。更改語言會重新載入頁面。', 'For the game and the page on the phone. Changing it reloads the page.') }), apply);
       if (ctx.fullscreen?.supported) list.append(fullscreenRow());
       if (settings.has.blur()) {
-        list.append(choice('動態模糊', BLURS, settings.blur, settings.setBlur,
-          { help: () => '高速行駛時路邊景物的拖影。關閉畫面最清楚。' }));
+        list.append(choice(t('動態模糊', 'Motion blur'), BLURS, settings.blur, settings.setBlur,
+          { help: () => t('高速行駛時路邊景物的拖影。關閉畫面最清楚。', 'Streaks the roadside at speed. Off is the sharpest.') }));
       }
-      list.append(choice('顯示幀數', [['off', '關閉'], ['on', '開啟']], () => (settings.fps() ? 'on' : 'off'),
-        (id) => settings.setFps(id === 'on'), { help: () => '在左下角顯示每秒幀數和目前的解析度比例。' }));
+      list.append(choice(t('顯示幀數', 'Show frame rate'), [['off', t('關閉', 'Off')], ['on', t('開啟', 'On')]], () => (settings.fps() ? 'on' : 'off'),
+        (id) => settings.setFps(id === 'on'), { help: () => t('在左下角顯示每秒幀數和目前的解析度比例。', 'Shows frames per second and the resolution share at the bottom left.') }));
 
       if (settings.has.assist() || settings.has.gearbox() || settings.has.line()) {
-        group('駕駛');
+        group(t('駕駛', 'Drive'));
         if (settings.has.assist()) list.append(assistRow());
         if (settings.has.keyFeel()) list.append(keyRow());
         if (settings.has.gearbox()) list.append(gearRow());
         if (settings.has.line()) list.append(lineRow());
       }
       if (settings.has.audio()) {
-        group('音量');
+        group(t('音量', 'Volume'));
         for (const [name, label] of VOLUMES) {
           list.append(slider(label, () => settings.volume(name), (v) => settings.setVolume(name, v), HELP.volume[name]));
         }
@@ -307,10 +315,10 @@ export function createMenus(ctx, root, settings, actions) {
         one.append(el('span', '', label), el('b', '', value));
         head.append(one);
       };
-      fact('星星', `${stars} / ${list.length * 3}`);
+      fact(t('星星', 'Stars'), `${stars} / ${list.length * 3}`);
       if (skills) {
-        fact('技巧總分', whole.format(skills.total));
-        fact('最佳連鎖', whole.format(skills.best));
+        fact(t('技巧總分', 'Skill score'), whole.format(skills.total));
+        fact(t('最佳連鎖', 'Best chain'), whole.format(skills.best));
       }
       const rows = el('div', 'hd-board-list');
       for (const one of list) {
@@ -318,11 +326,11 @@ export function createMenus(ctx, root, settings, actions) {
         row.tabIndex = 0;
         const next = one.stars.find((least) => one.best < least);
         row.append(el('span', 'hd-board-kind', KINDS[one.kind]), el('span', 'hd-label', one.name), starRow(one.won),
-          el('span', 'hd-board-best', one.best ? `${whole.format(Math.round(one.best))} ${unit}` : '尚無紀錄'),
-          el('span', 'hd-board-next', next ? `下一顆星 ${whole.format(next)} ${unit}` : '三星達成'));
+          el('span', 'hd-board-best', one.best ? `${whole.format(Math.round(one.best))} ${unit}` : t('尚無紀錄', 'No record yet')),
+          el('span', 'hd-board-next', next ? t(`下一顆星 ${whole.format(next)} ${unit}`, `Next star ${whole.format(next)} ${unit}`) : t('三星達成', 'All stars won')));
         rows.append(row);
       }
-      page.append(head, rows, el('p', '', '甩尾、高速、貼牆與漂亮過彎會累積技巧分數，連續做到倍率更高，重撞就會歸零。'));
+      page.append(head, rows, el('p', '', t('甩尾、高速、貼牆與漂亮過彎會累積技巧分數，連續做到倍率更高，重撞就會歸零。', 'Drifts, high speed, near misses and clean corners earn skill points. Chain them for a higher multiplier; a hard crash loses the chain.')));
       return page;
     },
     // The phone as a steering wheel. Opening the page switches the link on.
@@ -334,39 +342,39 @@ export function createMenus(ctx, root, settings, actions) {
       const here = addresses.find(({ ip }) => ip === route) ?? addresses[0];
       const card = el('div', 'hd-qr'), text = el('div', 'hd-pair');
       const say = (title, line) => text.append(el('h3', '', title), el('p', '', line));
-      const off = button('停用手機操控', () => {
+      const off = button(t('停用手機操控', 'Turn phone controller off'), () => {
         paired = 'off';
         phone.close();
         show('phone');
       }, 'is-apply');
 
       if (status === 'linked') {
-        say('手機方向盤已連線', '轉動手機就是轉向，右手拇指油門，左手拇指煞車。撞擊時手機會震動。');
-        text.append(from === 'pause' ? button('繼續駕駛', actions.resume, 'is-apply') : button('開始駕駛', actions.start, 'is-apply'), off);
+        say(t('手機方向盤已連線', 'Phone wheel connected'), t('轉動手機就是轉向，右手拇指油門，左手拇指煞車。撞擊時手機會震動。', 'Turn the phone to steer. Right thumb for the throttle, left thumb for the brake. The phone shakes when you hit something.'));
+        text.append(from === 'pause' ? button(t('繼續駕駛', 'Continue'), actions.resume, 'is-apply') : button(t('開始駕駛', 'Start driving'), actions.start, 'is-apply'), off);
       } else if (status === 'off') {
-        say('手機操控已停用', '開啟後，電腦會等待你的手機連線。');
-        text.append(button('開啟手機操控', () => {
+        say(t('手機操控已停用', 'Phone controller is off'), t('開啟後，電腦會等待你的手機連線。', 'Turn it on and the computer waits for your phone.'));
+        text.append(button(t('開啟手機操控', 'Turn phone controller on'), () => {
           paired = '';
           show('phone');
         }, 'is-apply'));
       } else if (status === 'none') {
-        say('目前無法使用', __WEB__ ? '配對服務沒有回應。請檢查網路，稍後會自動再試。' : '沒有連上配對程式：請用 npm run preview 開啟遊戲，而且只開一個遊戲分頁。');
+        say(t('目前無法使用', 'Not available right now'), __WEB__ ? t('配對服務沒有回應。請檢查網路，稍後會自動再試。', 'The pairing service is not answering. Check the internet connection; the game keeps trying.') : t('沒有連上配對程式：請用 npm run preview 開啟遊戲，而且只開一個遊戲分頁。', 'No pairing program found: open the game with npm run preview, in one tab only.'));
       } else if (fault && __WEB__) {
-        say('配對服務暫時中斷', '正在重新連線，請稍等。');
+        say(t('配對服務暫時中斷', 'Pairing service interrupted'), t('正在重新連線，請稍等。', 'Reconnecting, one moment.'));
       } else if (fault) {
-        say('目前無法使用', `電腦的 ${phone.port} 連接埠打不開（${fault}），請關掉占用它的程式再試。`);
+        say(t('目前無法使用', 'Not available right now'), t(`電腦的 ${phone.port} 連接埠打不開（${fault}），請關掉占用它的程式再試。`, `Port ${phone.port} of this computer cannot be opened (${fault}). Close the program that uses it and try again.`));
       } else if (!here) {
-        say('還沒有連線可用', PAIRING[0][1]);
+        say(t('還沒有連線可用', 'No connection yet'), PAIRING[0][1]);
       } else {
         const canvas = el('canvas');
         canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', '給手機掃描的 QR 碼');
+        canvas.setAttribute('aria-label', t('給手機掃描的 QR 碼', 'QR code for the phone to scan'));
         drawQr(canvas, phone.address(here.ip));
-        card.append(canvas, ...(__WEB__ ? [el('b', '', '用手機掃描')] : [el('b', '', `配對碼 ${phone.code}`), el('span', '', `https://${here.ip}:${phone.port}`)]));
+        card.append(canvas, ...(__WEB__ ? [el('b', '', t('用手機掃描', 'Scan with your phone'))] : [el('b', '', t(`配對碼 ${phone.code}`, `Code ${phone.code}`)), el('span', '', `https://${here.ip}:${phone.port}`)]));
         page.append(card);
         const cable = here.kind === 'usb';
-        const now = el('p', 'hd-route', __WEB__ ? '掃描後手機會直接和這台電腦連線。' : cable ? '目前走傳輸線，延遲最小。'
-          : `目前走${ROUTES[here.kind]}。接上傳輸線並打開個人熱點後，會自動換成傳輸線。`);
+        const now = el('p', 'hd-route', __WEB__ ? t('掃描後手機會直接和這台電腦連線。', 'The phone then connects straight to this computer.') : cable ? t('目前走傳輸線，延遲最小。', 'Using the USB cable: the lowest delay.')
+          : t(`目前走${ROUTES[here.kind]}。接上傳輸線並打開個人熱點後，會自動換成傳輸線。`, `Using: ${ROUTES[here.kind]}. With the cable plugged in and Personal Hotspot on, the cable takes over by itself.`));
         now.classList.toggle('is-cable', cable);
         const steps = el('ol');
         for (const [name, line] of PAIRING) {
@@ -375,9 +383,9 @@ export function createMenus(ctx, root, settings, actions) {
           steps.append(step);
         }
         text.tabIndex = 0; // the first stop, so that Enter does not switch the link off
-        text.append(el('h3', '', '等待手機連線'), now, steps);
+        text.append(el('h3', '', t('等待手機連線', 'Waiting for your phone')), now, steps);
         if (addresses.length > 1) {
-          text.append(choice('線路', addresses.map(({ ip, kind }) => [ip, ROUTES[kind]]), () => here.ip, (ip) => {
+          text.append(choice(t('線路', 'Connection'), addresses.map(({ ip, kind }) => [ip, ROUTES[kind]]), () => here.ip, (ip) => {
             route = ip === addresses[0].ip ? null : ip;
             show('phone');
           }));
@@ -403,7 +411,7 @@ export function createMenus(ctx, root, settings, actions) {
         }
         page.append(column);
       }
-      if (settings.has.line()) page.append(el('p', '', '行車線：綠色可直接過彎，黃色收油，紅色重踩煞車'));
+      if (settings.has.line()) page.append(el('p', '', t('行車線：綠色可直接過彎，黃色收油，紅色重踩煞車', 'Driving line: green means go, yellow means lift, red means brake hard')));
       return page;
     },
   };
@@ -437,10 +445,10 @@ export function createMenus(ctx, root, settings, actions) {
     helpText = null;
     from = tab = null;
     const page = el('div', 'hd-page hd-home');
-    const go = button('開始駕駛', actions.start, 'is-large');
+    const go = button(t('開始駕駛', 'Start driving'), actions.start, 'is-large');
     go.disabled = !actions.ready();
     const handheld = __WEB__ && matchMedia('(hover: none) and (pointer: coarse)').matches;
-    go.append(el('span', '', !actions.ready() ? '載入中' : handheld ? '需要鍵盤或手把，請改用電腦開啟' : '出發，跑一圈看看'));
+    go.append(el('span', '', !actions.ready() ? t('載入中', 'Loading') : handheld ? t('需要鍵盤或手把，請改用電腦開啟', 'Needs a keyboard or gamepad: open it on a computer') : t('出發，跑一圈看看', 'Hit the road')));
     const entry = (name, note, open) => {
       const node = button(name, () => {
         titleIndex = items.indexOf(node);
@@ -449,15 +457,18 @@ export function createMenus(ctx, root, settings, actions) {
       node.append(el('span', '', note));
       return node;
     };
-    const party = button('多人同樂', () => {
+    const party = button(t('多人同樂', 'Multiplayer'), () => {
       titleIndex = items.indexOf(party);
       actions.party();
     });
-    party.append(el('span', '', '手機掃碼一起玩'));
-    page.append(go, party, entry('車輛', settings.has.cars() ? `${settings.about().name}　共 ${CARLIST.length} 台可選` : '塗裝、駕駛輔助', 'car'), entry('設定', '時段、畫質與音量', 'settings'),
-      entry('手機操控', '手機當方向盤', 'phone'), entry('操作說明', '鍵盤與手把', 'help'));
+    party.append(el('span', '', t('手機掃碼一起玩', 'Join by scanning with a phone')));
+    page.append(go, party, entry(t('車輛', 'Cars'), settings.has.cars() ? t(`${settings.about().name}　共 ${CARLIST.length} 台可選`, `${settings.about().name}　${CARLIST.length} cars`) : t('塗裝、駕駛輔助', 'Paint and driving assists'), 'car'), entry(t('設定', 'Settings'), t('時段、畫質與音量', 'Time of day, graphics, sound'), 'settings'),
+      entry(t('手機操控', 'Phone'), t('手機當方向盤', 'Your phone is the wheel'), 'phone'), entry(t('操作說明', 'Controls'), t('鍵盤與手把', 'Keyboard and gamepad'), 'help'));
     if (ctx.fullscreen?.supported) page.append(fullscreenTile());
-    mount('title', '開始畫面', wordmark(ctx.daytime?.label), page, prompts('title'));
+    // The other language, in its own words, for whoever can not read this one.
+    const [other, name] = LANGUAGES.find(([id]) => id !== settings.language());
+    page.append(button(name, () => settings.applyLook(settings.tier(), settings.daytime(), other), 'is-lang'));
+    mount('title', t('開始畫面', 'Title screen'), wordmark(ctx.daytime?.label), page, prompts('title'));
     actions.showcase(true);
     follow(page);
     items = focusables();
@@ -487,7 +498,7 @@ export function createMenus(ctx, root, settings, actions) {
     if (direction) page.classList.add(direction > 0 ? 'from-right' : 'from-left');
     body = pages[name]();
     page.append(body);
-    const heading = el('header', 'hd-heading', from === 'pause' ? '暫停' : 'HARBOR DRIVE');
+    const heading = el('header', 'hd-heading', from === 'pause' ? t('暫停', 'Paused') : 'HARBOR DRIVE');
     mount('menu', TABS[name], heading, bar, page, prompts('menu'));
     // The paint is chosen with the car in view; the rest of the pause menu keeps the paused scene.
     actions.showcase(from === 'title' || name === 'car');

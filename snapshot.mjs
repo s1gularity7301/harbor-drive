@@ -43,7 +43,7 @@ if (step === 'candidate') {
   try {
     (await preview({ preview: { port, strictPort: true, open: !process.env.PORT } })).printUrls();
   } catch (error) {
-    console.error(/in use/.test(error.message) ? `遊戲可能已經開著：http://localhost:${port}（連接埠 ${port} 有程式在用）` : error.message);
+    console.error(/in use/.test(error.message) ? `遊戲可能已經開著 / The game may be running already: http://localhost:${port}` : error.message);
     process.exitCode = 1;
   }
 } else if (step === 'web') {
@@ -53,6 +53,7 @@ if (step === 'candidate') {
   const line = readFileSync('wheel/line.js', 'utf8').replaceAll(/^export /gm, ''), page = readFileSync('wheel/phone.html', 'utf8');
   writeFileSync(`${out}/phone.html`, page.replace('</head>', () => `<script type="module">\n${line}\nwindow.callGame = callGame;\n</script>\n</head>`));
   const licence = (name, file) => `${name}\n${'='.repeat(name.length)}\n\n${readFileSync(`node_modules/${name}/${file}`, 'utf8').trim()}\n`;
+  cpSync('docs/pictures/card.jpg', `${out}/card.jpg`); // what a link to the game shows on other sites
   writeFileSync(`${out}/THIRD-PARTY.txt`, [licence('three', 'LICENSE'), licence('postprocessing', 'LICENSE.md'), licence('n8ao', 'LICENSE')].join('\n\n'));
   if (process.platform === 'win32') {
     rmSync(zip, { force: true });

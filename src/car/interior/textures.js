@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { rng } from '../../core/math.js';
+import { t } from '../../core/lang.js';
 
 // Tiling surface detail, all generated. `size` is the side of one tile in metres;
 // geometry UVs are in metres, so repeat = 1 / size keeps the true scale.
@@ -195,7 +196,7 @@ const LEGENDS = [
   'plus', 'minus', 'hazard', 'lift', 'window', 'lock', 'fan', 'damper',
   'esc', 'exhaust', 'defrost', 'home', 'mirror', 'light', 'dot', 'phone',
 ];
-const WIDE = ['街機', '運動', '擬真', '啟動', 'KAZE', 'GT-H', 'R', 'N', 'D', 'M', 'ECO', '彈射'];
+const WIDE = [t('街機', 'ARCADE'), t('運動', 'SPORT'), t('擬真', 'SIM'), t('啟動', 'START'), 'KAZE', 'GT-H', 'R', 'N', 'D', 'M', 'ECO', t('彈射', 'LAUNCH')];
 const CELL = 128, COLS = 8;
 
 export function createLegends(scale = 1) {

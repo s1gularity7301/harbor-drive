@@ -2,6 +2,7 @@
 // above the arrow, large enough to show the shape of the next few corners.
 import * as THREE from 'three';
 import { el } from './dom.js';
+import { t } from '../core/lang.js';
 
 const STEP = 6; // m between stored points
 const SIZE = 340; // design units
@@ -11,7 +12,7 @@ const CAR_Y = SIZE * 0.64;
 export function createMinimap(ctx) {
   const node = el('div', 'hd-map');
   node.setAttribute('role', 'img');
-  node.setAttribute('aria-label', '前方路線圖');
+  node.setAttribute('aria-label', t('前方路線圖', 'Map of the road ahead'));
   const canvas = el('canvas');
   node.append(canvas);
   node.hidden = true;

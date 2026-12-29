@@ -3,6 +3,7 @@ import { clamp, TAU } from '../../core/math.js';
 import { CAR } from '../../core/carSpec.js';
 import { CARS } from '../garage.js';
 import { CLUSTER, PASSENGER } from './dash.js';
+import { t } from '../../core/lang.js';
 
 // Instrument canvas. The dial face is painted once; each refresh copies it and
 // draws the live values on top. A refresh happens at most 30 times a second and
@@ -41,12 +42,12 @@ const time = (t) => {
 
 // The three small gauges on the left, by what the car has: [caption, unit, value, bar 0..1, colour]
 const GAUGES = {
-  boost: ['增壓', 'bar', (v) => v.boost.toFixed(1), (v) => v.boost / 1.8, (v) => (v.boost > 1.5 ? C.amber : C.blue)],
-  air: ['進氣', '%', (v) => String(v.air), (v) => v.air / 100, () => C.blue],
-  soc: ['電量', '%', (v) => String(v.soc), (v) => v.soc / 100, (v) => (v.soc < 15 ? C.amber : C.green)],
-  gas: ['油門', '%', (v) => String(v.gas), (v) => v.gas / 100, () => C.green],
-  stop: ['煞車', '%', (v) => String(v.stop), (v) => v.stop / 100, () => C.red],
-  motor: ['馬達', 'kW'], // drawn by hand: its bar has a middle
+  boost: [t('增壓', 'Boost'), 'bar', (v) => v.boost.toFixed(1), (v) => v.boost / 1.8, (v) => (v.boost > 1.5 ? C.amber : C.blue)],
+  air: [t('進氣', 'Intake'), '%', (v) => String(v.air), (v) => v.air / 100, () => C.blue],
+  soc: [t('電量', 'Charge'), '%', (v) => String(v.soc), (v) => v.soc / 100, (v) => (v.soc < 15 ? C.amber : C.green)],
+  gas: [t('油門', 'Throttle'), '%', (v) => String(v.gas), (v) => v.gas / 100, () => C.green],
+  stop: [t('煞車', 'Brake'), '%', (v) => String(v.stop), (v) => v.stop / 100, () => C.red],
+  motor: [t('馬達', 'Motor'), 'kW'], // drawn by hand: its bar has a middle
 };
 
 function face(scale, rows) {
@@ -95,8 +96,8 @@ function face(scale, rows) {
   for (const y of [78, 188, 298]) { g.beginPath(); g.roundRect(L, y, 300, 12, 6); g.fill(); }
   g.fillStyle = '#5a646e';
   if (rows[2] === GAUGES.motor) g.fillRect(L + 90 - 1.5, 293, 3, 22);
-  text(g, '本圈', Rr - 190, 64, 38, C.dim, 'right', 700, HAN);
-  text(g, '最佳', Rr - 190, 118, 38, C.dim, 'right', 700, HAN);
+  text(g, t('本圈', 'Lap'), Rr - 190, 64, 38, C.dim, 'right', 700, HAN);
+  text(g, t('最佳', 'Best'), Rr - 190, 118, 38, C.dim, 'right', 700, HAN);
   // G-meter rings.
   const gx = Rr - 82, gy = 270;
   g.strokeStyle = '#3a434c';
@@ -137,8 +138,8 @@ export function createDisplays(ctx, { scale = 1, rate = 30, plain = false } = {}
   };
   const mainMat = glass(mainTex, 1), sideMat = glass(sideTex, 0.9);
 
-  let mode = '街機', mapped = null, lastDraw = -1, lastSide = -1, clock = 0, key = '', sideKey = '', peakX = 0, peakY = 0, draws = 0;
-  const NAMES = { arcade: '街機', sport: '運動', sim: '擬真' };
+  let mode = t('街機', 'Arcade'), mapped = null, lastDraw = -1, lastSide = -1, clock = 0, key = '', sideKey = '', peakX = 0, peakY = 0, draws = 0;
+  const NAMES = { arcade: t('街機', 'Arcade'), sport: t('運動', 'Sport'), sim: t('擬真', 'Sim') };
   ctx.bus.on('assist', ({ name, label }) => { mode = NAMES[name] ?? label ?? mode; mapped = name; });
 
   const bar = (g, x, y, w, f, color) => { if (f > 0.004) { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, Math.max(12, w * f), 12, 6); g.fill(); } };
@@ -190,7 +191,7 @@ export function createDisplays(ctx, { scale = 1, rate = 30, plain = false } = {}
     text(g, Math.hypot(v.gx, v.gz).toFixed(1), gx - 116, gy - 22, 56, C.ink, 'right', 700);
     text(g, 'g', gx - 112, gy - 22, 32, C.dim, 'left', 500);
     text(g, mode, gx - 92, gy + 42, 50, C.amber, 'right', 700, HAN);
-    text(g, v.auto ? '自排' : '手排', gx - 92, gy + 92, 38, C.dim, 'right', 700, HAN);
+    text(g, v.auto ? t('自排', 'Auto') : t('手排', 'Manual'), gx - 92, gy + 92, 38, C.dim, 'right', 700, HAN);
     if (v.limiter) { g.strokeStyle = C.red; g.lineWidth = 10; g.beginPath(); g.arc(CX, CY, R * 1.05, A0, A0 + SWEEP); g.stroke(); }
     mainTex.needsUpdate = true;
   }
@@ -209,8 +210,8 @@ export function createDisplays(ctx, { scale = 1, rate = 30, plain = false } = {}
     text(g, String(v.kmh), 210, 92, 92, C.ink, 'right', 700);
     text(g, 'km/h', 222, 92, 30, C.dim, 'left', 500);
     text(g, v.gear, 400, 92, 92, C.amber, 'center', 700);
-    text(g, '橫向', 520, 46, 25, C.dim, 'left', 500, HAN);
-    text(g, '縱向', 520, 92, 25, C.dim, 'left', 500, HAN);
+    text(g, t('橫向', 'Lat'), 520, 46, 25, C.dim, 'left', 500, HAN);
+    text(g, t('縱向', 'Long'), 520, 92, 25, C.dim, 'left', 500, HAN);
     text(g, `${Math.abs(v.gx).toFixed(1)} g`, 670, 47, 34, C.ink, 'right', 700);
     text(g, `${Math.abs(v.gz).toFixed(1)} g`, 670, 93, 34, C.ink, 'right', 700);
     text(g, 'KAZE', PW - 32, 62, 46, C.ink, 'right', 700);

@@ -7,8 +7,9 @@ import { createMenus } from './menus.js';
 import { createMenuPad } from './pad.js';
 import { createRumble } from '../core/rumble.js';
 import { ASSISTS, LINES, createSettings } from './settings.js';
+import { LANG, t } from '../core/lang.js';
 
-const CAMERA_NAMES = { chase: '追車視角', hood: '引擎蓋視角', cockpit: '車內視角' };
+const CAMERA_NAMES = { chase: t('追車視角', 'Chase camera'), hood: t('引擎蓋視角', 'Bonnet camera'), cockpit: t('車內視角', 'Cockpit camera') };
 const PHOTO = new Set(['orbit', 'photo']);
 // Keys that core/input.js turns into actions; a menu keeps them to itself.
 const ACTION_KEYS = new Set(['Escape', 'Backspace', 'KeyC', 'KeyR', 'KeyE', 'KeyQ', 'KeyM', 'KeyL', 'KeyP', 'KeyN']);
@@ -22,7 +23,7 @@ export function createUi(ctx) {
   const host = document.getElementById('ui');
   const root = el('div', 'hd');
   root.dataset.view = 'chase';
-  root.lang = 'zh-Hant';
+  root.lang = LANG;
   host.append(root);
 
   const settings = createSettings(ctx);
@@ -107,6 +108,20 @@ export function createUi(ctx) {
     closeMenu();
     bus.emit('pause', { on: false });
   };
+  // Out of a paused run and back to the title, where the other modes are. The car waits on
+  // the grid; the next start counts down as the first one did.
+  const home = () => {
+    const race = ctx.modules?.race;
+    race?.stop?.();
+    ctx.modules?.vehicle?.toGrid?.();
+    started = photo = false;
+    clearTimeout(toastTimer);
+    toast.classList.remove('is-on', 'is-urgent');
+    bus.emit('pause', { on: false });
+    menus.title(0);
+    freeze();
+    refresh();
+  };
   const pause = () => {
     freeze();
     menus.pause();
@@ -118,6 +133,7 @@ export function createUi(ctx) {
     say: (text) => say(text, true),
     start,
     resume,
+    home,
     showcase,
     ready: () => ready,
     cue: (kind) => bus.emit('ui', { kind }),
@@ -135,7 +151,7 @@ export function createUi(ctx) {
           });
         } catch (error) {
           console.error('[ui] the party could not be loaded', error);
-          say('多人模式載入失敗，請重新整理頁面', true);
+          say(t('多人模式載入失敗，請重新整理頁面', 'Multiplayer could not be loaded. Please reload the page.'), true);
           return;
         }
       }
@@ -191,7 +207,7 @@ export function createUi(ctx) {
     const i = LINES.findIndex(([id]) => id === settings.line());
     const [mode, name] = LINES[(i + 1) % LINES.length];
     settings.setLine(mode);
-    say(`行車線：${name}`);
+    say(t(`行車線：${name}`, `Driving line: ${name}`));
   };
 
   // Capture phase, so that handled keys never reach the driving input.
@@ -260,7 +276,7 @@ export function createUi(ctx) {
     }),
     bus.on('assist', ({ name } = {}) => {
       const known = ASSISTS.find(([id]) => id === name);
-      say(known ? `駕駛輔助：${known[1]}` : '駕駛輔助已切換');
+      say(known ? t(`駕駛輔助：${known[1]}`, `Driving assists: ${known[1]}`) : t('駕駛輔助已切換', 'Driving assists changed'));
     }),
     bus.on('lap', hud.lap),
     bus.on('car', () => { hud.wear(); settings.wear(); menus.sync(); }),
@@ -273,19 +289,19 @@ export function createUi(ctx) {
     bus.on('fullscreen', ({ on, refused }) => {
       menus.sync();
       // Browsers take a gamepad press for no gesture at all and turn the request down.
-      if (refused) say('請按 F 鍵切換全螢幕', true);
-      else say(on ? '全螢幕' : '已離開全螢幕');
+      if (refused) say(t('請按 F 鍵切換全螢幕', 'Press F for full screen'), true);
+      else say(on ? t('全螢幕', 'Full screen') : t('已離開全螢幕', 'Left full screen'));
     }),
     bus.on('phone', ({ status, lost, same }) => {
       menus.sync();
       if (same) return;
       if (status === 'linked') {
         device('phone');
-        say('手機方向盤已連線', true);
+        say(t('手機方向盤已連線', 'Phone wheel connected'), true);
       } else if (lost) {
         // No hands on the wheel: stop the world, not only the throttle.
         if (started && !menus.screen) pause();
-        say('手機方向盤中斷了', true);
+        say(t('手機方向盤中斷了', 'Phone wheel disconnected'), true);
       }
     }),
     bus.on('menuKey', (name) => {
@@ -303,11 +319,11 @@ export function createUi(ctx) {
         else if (!menus.screen) pause();
       } else if (name === 'transmission' && settings.has.gearbox()) {
         // Physics hears the same action; read its answer after it has handled it.
-        queueMicrotask(() => say(settings.noteGearbox() === 'manual' ? '手排' : '自排'));
+        queueMicrotask(() => say(settings.noteGearbox() === 'manual' ? t('手排', 'Manual') : t('自排', 'Automatic')));
       } else if (name === 'mute' && ctx.modules?.audio?.setMuted) {
         muted = !muted;
         ctx.modules.audio.setMuted(muted);
-        say(muted ? '已靜音' : '聲音已開啟');
+        say(muted ? t('已靜音', 'Sound off') : t('聲音已開啟', 'Sound on'));
       } else if (name === 'photo' && !ctx.modules?.cameras) {
         photo = !photo;
         refresh();
@@ -337,7 +353,7 @@ export function createUi(ctx) {
     fpsFrames++;
     if (now - fpsSince < 500) return;
     const share = Math.round((ctx.quality?.scale?.() ?? 1) * 100);
-    fps.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsSince))} 幀　解析度 ${share}%`;
+    fps.textContent = t(`${Math.round((fpsFrames * 1000) / (now - fpsSince))} 幀　解析度 ${share}%`, `${Math.round((fpsFrames * 1000) / (now - fpsSince))} fps　Resolution ${share}%`);
     fpsSince = now;
     fpsFrames = 0;
   };

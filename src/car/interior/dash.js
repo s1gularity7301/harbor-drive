@@ -3,6 +3,7 @@ import { clamp, lerp, smoothstep } from '../../core/math.js';
 import { add, curve, Kit, norm, plate, rectPath, roundBox, roundPath, skin, stitches, sub, sweep, tube } from './geo.js';
 import { button, INK, legend, ring, screw, vent, sewn } from './parts.js';
 import { WHEEL } from './layout.js';
+import { t } from '../../core/lang.js';
 
 // Natural-looking interpolation of a table [[x, a, b, ...], ...] (monotone x).
 export function spline(rows) {
@@ -286,7 +287,7 @@ function buildSwitches(kit, legends, fine) {
   at(0.046, 0.288, (k) => {
     k.add('alu', ring(0.0175, 0.0215, 0.007, 0.0014, fine ? 30 : 16));
     k.add('gloss', ring(0.0002, 0.0172, 0.0045, 0.0014, fine ? 30 : 16), INK.red);
-    legend(k, legends, '啟動', 0, 0, 0.0048, 0.011, [1, 0.9, 0.85]);
+    legend(k, legends, t('啟動', 'START'), 0, 0, 0.0048, 0.011, [1, 0.9, 0.85]);
   });
   at(-0.046, 0.288, (k) => {
     k.add('alu', ring(0.0165, 0.019, 0.004, 0.001, fine ? 30 : 16));

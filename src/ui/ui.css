@@ -20,6 +20,15 @@
   font-weight: 700;
   user-select: none;
 }
+/* English in the narrow letters of the wordmark: its words are longer than Chinese ones. */
+.hd:lang(en) { --han: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, "Noto Sans TC", "Microsoft JhengHei UI", sans-serif; }
+.hd:lang(en) :is(.hd-tile b, .hd-tabs button, .hd-wordmark p, .hd-section-name, .hd-stunt-title, .hd-skill-name, .hd-result-title, .hd-wrong b, .hd-rewind b, .hd-label, .hd-board-kind, .hd-spec-bars span) { font-variation-settings: "wdth" 75; font-stretch: 75%; letter-spacing: 0.02em; }
+.hd:lang(en) .hd-tile b { white-space: nowrap; }
+.hd:lang(en) .hd-spec-bars div { grid-template-columns: 2.9em 1fr 2em; }
+.hd:lang(en) .hd-tiles .hd-tile:not(.is-large) b { font-size: max(19px, calc(38 * var(--u))); }
+.hd:lang(en) .hd-home .hd-tile:not(.is-lang) b { font-size: max(18px, calc(36 * var(--u))); }
+.hd:lang(en) .hd-home .hd-tile.is-large b { font-size: max(26px, calc(56 * var(--u))); }
+.hd:lang(en) .hd-home .hd-icon { width: max(18px, calc(28 * var(--u))); height: max(18px, calc(28 * var(--u))); }
 .hd [hidden] { display: none !important; }
 .hd .hd-toast { z-index: 3; }
 .hd .hd-toast.is-urgent { visibility: visible; }
@@ -207,6 +216,7 @@
 .hd-tips p { margin: 0 0 0.5em; font-size: max(11px, calc(28 * var(--u))); font-weight: 900; }
 .hd-tips ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5em 0.9em; margin: 0; padding: 0.5em 0.8em; list-style: none; background: rgba(9, 15, 21, 0.62); }
 .hd-tips li { display: flex; align-items: center; white-space: nowrap; }
+.hd:lang(en) .hd-tips ul { column-gap: 0.6em; padding-inline: 0.4em; font-stretch: 75%; font-variation-settings: "wdth" 75; }
 .hd.is-photo .hd-count, .hd.is-photo .hd-tips, .hd.is-idle .hd-count, .hd.is-idle .hd-tips { visibility: hidden; }
 .hd-fps { position: absolute; left: 8px; bottom: 4px; z-index: 4; padding: 0 6px; font-size: 12px; font-weight: 600; background: rgba(9, 15, 21, 0.66); }
 .hd-fps:empty { display: none; }
@@ -279,6 +289,10 @@
 .hd-tile:focus { outline: none; color: var(--ink); text-shadow: none; transform: translateY(calc(-10 * var(--u))); }
 .hd-tile:focus::before { background: var(--salt); border-bottom-color: var(--accent); box-shadow: 0 10px 28px rgba(4, 8, 12, 0.5); }
 .hd-tile:disabled { opacity: 0.6; cursor: default; }
+/* The way to the other language, in the corner away from everything else. */
+.hd-home { position: static; }
+.hd-home .hd-tile.is-lang { position: absolute; right: calc(72 * var(--u)); top: calc(48 * var(--u)); width: auto; height: auto; padding: calc(10 * var(--u)) calc(30 * var(--u)) calc(16 * var(--u)); }
+.hd-home .hd-tile.is-lang b { font-size: max(16px, calc(28 * var(--u))); }
 
 .hd-icon { position: absolute; right: calc(20 * var(--u)); top: calc(18 * var(--u)); width: max(24px, calc(44 * var(--u))); height: max(24px, calc(44 * var(--u))); fill: none; stroke: currentColor; stroke-width: 2.6; }
 .hd-heading { font: 700 max(22px, calc(34 * var(--u))) / 1 var(--num), var(--han); transform: var(--slant); transform-origin: left; letter-spacing: 0.08em; margin-bottom: calc(16 * var(--u)); }
@@ -294,9 +308,9 @@
 
 .hd-menu[data-screen="menu"] .hd-page { flex: 1 1 0; display: flex; flex-direction: column; padding-top: calc(22 * var(--u)); animation: hd-in .18s cubic-bezier(.2, .8, .3, 1) both; }
 .hd-menu[data-screen="menu"] .hd-page.from-right { animation-name: hd-right; }
-.hd-tiles { display: flex; flex-wrap: wrap; align-content: flex-start; margin-top: auto; gap: calc(26 * var(--u)); padding: calc(14 * var(--u)) 8px; }
-.hd-tiles .hd-tile { width: calc(252 * var(--u)); height: calc(230 * var(--u)); }
-.hd-tiles .hd-tile.is-large { width: calc(460 * var(--u)); }
+.hd-tiles { display: flex; flex-wrap: wrap; align-content: flex-start; margin-top: auto; gap: calc(20 * var(--u)); padding: calc(14 * var(--u)) 8px; }
+.hd-tiles .hd-tile { width: calc(232 * var(--u)); height: calc(230 * var(--u)); padding-right: calc(8 * var(--u)); }
+.hd-tiles .hd-tile.is-large { width: calc(400 * var(--u)); }
 .hd-tiles .hd-tile.is-large b { font-size: max(34px, calc(84 * var(--u))); }
 
 .hd-split { flex: 1; min-height: 0; display: flex; gap: calc(56 * var(--u)); }

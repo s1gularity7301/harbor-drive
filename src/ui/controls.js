@@ -1,6 +1,7 @@
 // What menus are made of: a tile that does something, and a row that chooses one of a few.
 // Both carry their behaviour as hd... functions, so that keyboard, gamepad and phone can
 // work them as well as the mouse; see step() and confirm() in menus.js.
+import { t } from '../core/lang.js';
 import { el } from './dom.js';
 
 // cue(kind): the sound of it. focus(node), describe(node): the page's own.
@@ -39,7 +40,7 @@ export function createControls({ cue, focus, describe = () => {} }) {
       const [now, chosen] = current();
       options.forEach(([id], i) => parts[i].setAttribute('aria-pressed', String(id === now)));
       if (swatches) value.textContent = chosen;
-      node.setAttribute('aria-label', `${label}：${chosen}`);
+      node.setAttribute('aria-label', label + t('：', ': ') + chosen);
     };
     node.hdStep = (dir, wrap) => {
       let i = options.indexOf(current());
@@ -52,7 +53,7 @@ export function createControls({ cue, focus, describe = () => {} }) {
     node.hdRun = () => node.hdStep(1, true);
     node.hdHelp = () => {
       const [id, name] = current();
-      return [`${label}：${name}`, help?.(id) ?? ''];
+      return [label + t('：', ': ') + name, help?.(id) ?? ''];
     };
     node.append(el('span', 'hd-label', label), group);
     node.hdSync = () => { paint(); if (node === document.activeElement) describe(node); };

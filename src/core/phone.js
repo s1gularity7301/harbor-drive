@@ -1,5 +1,6 @@
 // The game's end of the phone steering wheel. wheel/server.js stands in between and
 // passes messages on as they are; on a public site meeting.js takes its place.
+import { english } from './lang.js';
 import { createMeeting } from './meeting.js';
 
 const KEY = 'harbor-drive.phone';
@@ -147,7 +148,8 @@ export function createPhone(bus, driving) {
     try { known = !!localStorage.getItem(KEY); } catch { /* storage blocked */ }
     if (!known && !phone.live && phone.status !== 'off') phone.close();
   };
-  phone.address = (ip) => phone.page || `https://${ip}:${phone.port}/#${phone.code}`;
+  // `en` or `zh` in it: the phone speaks the language of the game.
+  phone.address = (ip) => (phone.page || `https://${ip}:${phone.port}/#${phone.code}`).replace('#', `${english ? '?en' : '?zh'}#`);
 
   // Once a frame. A slow frame of the game is no silence of the phone, so it counts for little.
   phone.update = (dt) => {

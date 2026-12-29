@@ -21,8 +21,9 @@
 //   shafts, cloudShade   strength of the sun's rays in the air and of moving cloud shadows
 //   exposure, meter      picture brightness, and how far the eye may adapt from it (stops)
 //   shade, bright        the grade: tint of the dark and of the light parts
+import { t } from './lang.js';
 const AFTERNOON = {
-  label: '午後', sun: [-0.86, 0.29, 0.42], lamps: 0, beams: 0,
+  label: t('午後', 'Afternoon'), sun: [-0.86, 0.29, 0.42], lamps: 0, beams: 0,
   light: { color: [1, 0.80, 0.555], intensity: 5.4 },
   sky: {
     away: [0.560, 0.665, 0.790], toward: [0.86, 0.80, 0.68], at: [1.24, 0.92, 0.56],
@@ -47,7 +48,7 @@ const other = (o) => ({ ...AFTERNOON, ...o, sky: { ...AFTERNOON.sky, ...o.sky },
 export const DAYTIMES = {
   afternoon: AFTERNOON,
   sunset: other({
-    label: '黃昏', sun: [-0.86, 0.098, 0.42], lamps: 0.45, beams: 0.35,
+    label: t('黃昏', 'Sunset'), sun: [-0.86, 0.098, 0.42], lamps: 0.45, beams: 0.35,
     light: { color: [1, 0.50, 0.20], intensity: 8.2 },
     sky: {
       away: [0.42, 0.36, 0.47], toward: [1.02, 0.52, 0.30], at: [2.1, 0.92, 0.27],
@@ -68,7 +69,7 @@ export const DAYTIMES = {
     exposure: 1, meter: [-3.0, -0.35, 0.80], shade: [0.985, 0.99, 1.03], bright: [1.02, 1.0, 0.97],
   }),
   night: other({
-    label: '夜晚', sun: [-0.72, 0.36, 0.66], lamps: 1, beams: 1,
+    label: t('夜晚', 'Night'), sun: [-0.72, 0.36, 0.66], lamps: 1, beams: 1,
     light: { color: [0.62, 0.76, 1.0], intensity: 1.3 },
     sky: {
       away: [0.022, 0.035, 0.062], toward: [0.045, 0.063, 0.095], at: [0.075, 0.098, 0.135],
@@ -88,7 +89,7 @@ export const DAYTIMES = {
     exposure: 1.25, meter: [-5.2, -0.25, 0.35], shade: [0.97, 0.995, 1.05], bright: [1.01, 1.0, 0.985],
   }),
   dawn: other({
-    label: '清晨', sun: [0.80, 0.165, 0.60], lamps: 0.25, beams: 0.3,
+    label: t('清晨', 'Dawn'), sun: [0.80, 0.165, 0.60], lamps: 0.25, beams: 0.3,
     light: { color: [1, 0.76, 0.58], intensity: 4.4 },
     sky: {
       away: [0.45, 0.55, 0.69], toward: [0.84, 0.74, 0.74], at: [1.36, 1.00, 0.76],

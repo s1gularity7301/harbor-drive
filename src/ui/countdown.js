@@ -3,11 +3,12 @@
 // the lights over the grid. Race owns the timing; this only shows it, so a paused
 // game simply leaves the current number standing until the next one.
 import { el } from './dom.js';
+import { t } from '../core/lang.js';
 
 const SEEN = 'harbor-drive.seenKeys2'; // a new number shows the keys again after they change
 const KEYS = [
-  [['W', '↑'], ['RT'], '油門'], [['S', '↓'], ['LT'], '煞車'], [['A', 'D'], ['左搖桿'], '轉向'],
-  [['空白鍵'], ['A'], '手煞車'], [['R'], ['Y'], '倒帶'], [['C'], ['X'], '視角'], [['Esc'], ['Start'], '暫停'],
+  [['W', '↑'], ['RT'], t('油門', 'Throttle')], [['S', '↓'], ['LT'], t('煞車', 'Brake')], [['A', 'D'], [t('左搖桿', 'Left stick')], t('轉向', 'Steer')],
+  [[t('空白鍵', 'Space')], ['A'], t('手煞車', 'Handbrake')], [['R'], ['Y'], t('倒帶', 'Rewind')], [['C'], ['X'], t('視角', 'Camera')], [['Esc'], ['Start'], t('暫停', 'Pause')],
 ];
 
 export function createCountdown(root) {
@@ -17,7 +18,7 @@ export function createCountdown(root) {
   number.hidden = true;
 
   const tips = el('div', 'hd-tips');
-  const rev = el('p', '', '可以先踩油門');
+  const rev = el('p', '', t('可以先踩油門', 'You can rev the engine now'));
   const strip = el('ul');
   for (const [kb, pad, name] of KEYS) {
     const item = el('li');
@@ -92,7 +93,7 @@ export function createCountdown(root) {
       }
       const go = step === 0;
       number.hidden = false;
-      number.textContent = go ? '出發' : String(step);
+      number.textContent = go ? t('出發', 'GO') : String(step);
       number.classList.toggle('is-go', go);
       animate(go);
       if (go) {

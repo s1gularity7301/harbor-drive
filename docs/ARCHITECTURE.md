@@ -1,6 +1,6 @@
 # Harbor Drive: architecture contract
 
-Private browser driving game. three.js pinned at 0.187.0 (WebGLRenderer), `postprocessing`
+Browser driving game, public on GitHub and Cloudflare. three.js pinned at 0.187.0 (WebGLRenderer), `postprocessing`
 6.39.6 and `n8ao` 2.1.2, Vite, plain ES modules, no TypeScript, no other runtime
 dependency without the director's approval. Do not upgrade three: `postprocessing`
 does not support 0.188.
@@ -18,7 +18,8 @@ your report; do not change another department's files.
 - Player's stated priorities (their words, 29 Dec): cornering that feels as close as
   possible to Forza Horizon 6, a coloured driving line on the road, and the scenery and
   light around the track.
-- UI text: Traditional Chinese (Taiwan usage). World signage: Japanese, invented names only.
+- UI text: Traditional Chinese (Taiwan usage) and English, see "Two languages". World signage:
+  Japanese in both, invented names only.
 - Target: 1920x1080, 60 fps, GTX 1660 Ti laptop, Chrome.
 
 ## Conventions
@@ -31,6 +32,19 @@ your report; do not change another department's files.
 - No per-frame allocations in update paths: reuse module-level temporaries.
 - All assets are generated in code (geometry, canvas textures, audio). No fetches.
 - Deterministic randomness: use `rng(seed)` from `src/core/math.js`.
+
+## Two languages
+
+- Both texts stand side by side where they are used: `t('設定', 'Settings')` from
+  `src/core/lang.js`. There are no text files and no keys. A new text needs both.
+- `index.html` settles the language before any module runs: `?lang=zh|en`, then the choice kept
+  in the settings, then the browser's own (`zh…` is Chinese, everything else English). It writes
+  it to `<html lang>`, where `lang.js` and the style sheets (`.hd:lang(en)`) read it. It holds
+  until the page loads again; `settings.applyLook()` does that.
+- Text that is in a page itself (`index.html`, `wheel/phone.html`) carries its English in `data-en`.
+- The phone speaks the language of the game: `?en` or `?zh` in the address of the QR code.
+- English words are longer. `ui.css` sets them in the narrow cut of the wordmark's typeface; look
+  at every page in both languages at 1280x720 after changing a text.
 
 ## Rendering rules
 
@@ -311,6 +325,8 @@ modules.race.counting        // true from start() until green
 
 - `start` (bus, no payload): the UI sends it when the player begins to drive, and for
   "重新起跑" in the pause menu. race answers with `start()`.
+- "回首頁" in the pause menu goes the other way: `home()` in `src/ui/index.js` calls the countdown
+  off, puts the car back on the grid and shows the title, as if nobody had driven yet.
 - `countdown {step, total}` (bus): step 3, 2, 1, then 0 = green. Audio beeps, the UI
   shows the number, the lights change in the same frame. `countdown {step: -1}` = called off.
 - The sequence follows game time: it stands still while the game is paused.
@@ -575,8 +591,10 @@ it, the phones too, but there is no `wheel/server.js` to carry them:
 - The room's name in the QR code is the secret (100 random bits). The game also has a token, without
   which nobody can take the room over. Both are kept, so a phone finds the game after a reload.
 - A copy on a site that only stores files (itch.io, GitHub Pages) has to be built with
-  `ONLINE=https://harbor-drive.marcus-2002.workers.dev`; phone page and office are then used from there. The address may
+  `ONLINE=https://play.harbor-drive.workers.dev`; phone page and office are then used from there. The address may
   not get longer than 106 characters, or `src/ui/qr.js` turns it down.
+- `docs/pictures/card.jpg` is the picture other sites show for a link to the game (`og:image` in
+  `index.html`, which names the public address).
 - There is no relay (TURN): phone and computer in one Wi-Fi work, a phone on mobile data may not.
 - The public PeerServer (0.peerjs.com) was tried first; it cut every connection at the first offer.
 

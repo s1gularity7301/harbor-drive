@@ -4,18 +4,19 @@
 import * as THREE from 'three';
 import { MIRROR_GLSL, MIRROR_ID } from './exterior/mirrorView.js';
 import { RIG_VERTEX } from './exterior/rig.js';
+import { t } from '../core/lang.js';
 
 // `color` is the UI swatch; base is what the metallic layer uses, edge its tint at
 // grazing angles (metallic paint darkens and shifts away from the light).
 export const PAINTS = [
-  { name: '朱潮紅', color: '#a80f1a', base: '#ad0711', edge: '#2c0108', metal: 0.88, rough: 0.28 },
-  { name: '霜灘白', color: '#e9ebe8', base: '#dfe2e2', edge: '#aeb6bd', metal: 0.25, rough: 0.42 },
-  { name: '墨礁黑', color: '#1a1d22', base: '#1b1f26', edge: '#07080b', metal: 0.85, rough: 0.34 },
-  { name: '瀨戶藍', color: '#12439a', base: '#0f44a8', edge: '#04123c', metal: 0.85, rough: 0.35 },
-  { name: '山吹黃', color: '#e0a008', base: '#efae06', edge: '#9a6204', metal: 0.45, rough: 0.38 },
-  { name: '霧峰銀', color: '#b9c0c4', base: '#b4bcc2', edge: '#4d565e', metal: 0.92, rough: 0.34 },
-  { name: '夕燒橙', color: '#d9500f', base: '#e4540a', edge: '#7c1f02', metal: 0.55, rough: 0.34 },
-  { name: '松林綠', color: '#0f4a35', base: '#0b4b35', edge: '#021a12', metal: 0.82, rough: 0.34 },
+  { name: t('朱潮紅', 'Vermilion Tide'), color: '#a80f1a', base: '#ad0711', edge: '#2c0108', metal: 0.88, rough: 0.28 },
+  { name: t('霜灘白', 'Frosted Shore'), color: '#e9ebe8', base: '#dfe2e2', edge: '#aeb6bd', metal: 0.25, rough: 0.42 },
+  { name: t('墨礁黑', 'Ink Reef'), color: '#1a1d22', base: '#1b1f26', edge: '#07080b', metal: 0.85, rough: 0.34 },
+  { name: t('瀨戶藍', 'Seto Blue'), color: '#12439a', base: '#0f44a8', edge: '#04123c', metal: 0.85, rough: 0.35 },
+  { name: t('山吹黃', 'Yamabuki Yellow'), color: '#e0a008', base: '#efae06', edge: '#9a6204', metal: 0.45, rough: 0.38 },
+  { name: t('霧峰銀', 'Misty Peak Silver'), color: '#b9c0c4', base: '#b4bcc2', edge: '#4d565e', metal: 0.92, rough: 0.34 },
+  { name: t('夕燒橙', 'Sunset Orange'), color: '#d9500f', base: '#e4540a', edge: '#7c1f02', metal: 0.55, rough: 0.34 },
+  { name: t('松林綠', 'Pinewood Green'), color: '#0f4a35', base: '#0b4b35', edge: '#021a12', metal: 0.82, rough: 0.34 },
 ];
 
 // ---------------------------------------------------------------- textures

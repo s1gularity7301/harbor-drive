@@ -7,6 +7,7 @@ import { createLoop } from './core/loop.js';
 import { createPlacement } from './core/placement.js';
 import { chooseQuality, createPacer, pixelRatioFor } from './core/quality.js';
 import { createDevView } from './core/devView.js';
+import { t } from './core/lang.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -18,23 +19,23 @@ const FILES = import.meta.glob(['./*/index.js', './world/{sky,sea}.js', './world
 
 // Built in this order: later modules may rely on what earlier ones put on ctx.
 const MODULES = [
-  ['world', '鋪設賽道與地形', './world/index.js', 'createWorld'],
-  ['sky', '點亮天空', './world/sky.js', 'createSky'],
-  ['sea', '注入海水', './world/sea.js', 'createSea'],
-  ['town', '建造小鎮', './world/town/index.js', 'createTown'],
-  ['harbor', '停泊漁船', './world/harbor/index.js', 'createHarbor'],
-  ['nature', '種下山林', './world/nature/index.js', 'createNature'],
-  ['car', '組裝跑車', './car/index.js', 'createCar'],
-  ['vehicle', '調校底盤', './physics/vehicle.js', 'createVehicle'],
-  ['guide', '畫出行車線', './guide/index.js', 'createGuide'],
-  ['race', '架設起跑燈', './race/index.js', 'createRace'],
-  ['stunts', '豎立挑戰標示', './stunts/index.js', 'createStunts'],
-  ['skills', '計算技巧得分', './skills/index.js', 'createSkills'],
-  ['fx', '準備煙霧特效', './fx/index.js', 'createFx'],
-  ['cameras', '架設鏡頭', './camera/index.js', 'createCameras'],
-  ['audio', '啟動引擎聲', './audio/index.js', 'createAudio'],
-  ['hud', '點亮儀表', './ui/index.js', 'createUi'],
-  ['post', '調整畫面', './fx/post.js', 'createPost'],
+  ['world', t('鋪設賽道與地形', 'Laying the road and hills'), './world/index.js', 'createWorld'],
+  ['sky', t('點亮天空', 'Lighting the sky'), './world/sky.js', 'createSky'],
+  ['sea', t('注入海水', 'Filling the sea'), './world/sea.js', 'createSea'],
+  ['town', t('建造小鎮', 'Building the town'), './world/town/index.js', 'createTown'],
+  ['harbor', t('停泊漁船', 'Mooring the boats'), './world/harbor/index.js', 'createHarbor'],
+  ['nature', t('種下山林', 'Planting the woods'), './world/nature/index.js', 'createNature'],
+  ['car', t('組裝跑車', 'Assembling the car'), './car/index.js', 'createCar'],
+  ['vehicle', t('調校底盤', 'Tuning the chassis'), './physics/vehicle.js', 'createVehicle'],
+  ['guide', t('畫出行車線', 'Painting the driving line'), './guide/index.js', 'createGuide'],
+  ['race', t('架設起跑燈', 'Rigging the start lights'), './race/index.js', 'createRace'],
+  ['stunts', t('豎立挑戰標示', 'Setting up the challenges'), './stunts/index.js', 'createStunts'],
+  ['skills', t('計算技巧得分', 'Counting skill points'), './skills/index.js', 'createSkills'],
+  ['fx', t('準備煙霧特效', 'Preparing smoke and sparks'), './fx/index.js', 'createFx'],
+  ['cameras', t('架設鏡頭', 'Placing the cameras'), './camera/index.js', 'createCameras'],
+  ['audio', t('啟動引擎聲', 'Starting the engine'), './audio/index.js', 'createAudio'],
+  ['hud', t('點亮儀表', 'Waking the instruments'), './ui/index.js', 'createUi'],
+  ['post', t('調整畫面', 'Tuning the picture'), './fx/post.js', 'createPost'],
 ];
 
 const faults = new Set();
@@ -84,7 +85,7 @@ function compile({ renderer, scene, camera, quality, params }, part) {
 // many seconds on a fresh browser.
 async function warmUp({ renderer }, loop) {
   const started = performance.now();
-  $('stage').textContent = '編譯材質';
+  $('stage').textContent = t('編譯材質', 'Preparing materials');
   $('bar').value = 0.78;
   await nextFrame();
   try {
@@ -95,7 +96,7 @@ async function warmUp({ renderer }, loop) {
       if (left.length) await new Promise((resolve) => setTimeout(resolve, 15));
     }
     const compiled = performance.now();
-    $('stage').textContent = '調整光線';
+    $('stage').textContent = t('調整光線', 'Adjusting the light');
     $('bar').value = 0.93;
     await nextFrame();
     for (let i = 0; i < 3; i++) {
@@ -111,7 +112,7 @@ async function warmUp({ renderer }, loop) {
 async function boot() {
   const quality = chooseQuality(params), daytime = chooseDaytime(params);
   const line = document.querySelector('#boot .mark p');
-  if (line) line.textContent = `海邊漁港小鎮　${daytime.label}試駕`;
+  if (line) line.textContent = t(`海邊漁港小鎮　${daytime.label}試駕`, `A Japanese fishing port　${daytime.label}`);
   const renderer = new THREE.WebGLRenderer({
     canvas: $('view'), antialias: !quality.post && quality.detail > 0, powerPreference: 'high-performance',
   });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1116">
-<title>手機方向盤</title>
+<title data-en="Phone wheel">手機方向盤</title>
 <style>
   :root { --ink: #0b1116; --salt: #f7f4ee; --accent: #ff7a3c; --line: rgba(247, 244, 238, .22); --slant: skewX(-9deg);
     --num: "Avenir Next Condensed", "DIN Alternate", "Bahnschrift", -apple-system, sans-serif; }
@@ -12,6 +12,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--salt);
     font: 700 16px/1.45 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+  html:lang(en) body { font-family: -apple-system, system-ui, sans-serif; }
   body { position: fixed; inset: 0; }
   [hidden] { display: none !important; }
   button { font: inherit; color: inherit; border: 0; background: none; }
@@ -109,16 +110,16 @@
 <main id="stage" hidden>
   <div class="side">
     <div class="pair drive">
-      <div class="key" data-tap="shiftDown"><div><b>−</b>降檔</div></div>
-      <div class="key" data-hold="1">手煞車</div>
+      <div class="key" data-tap="shiftDown"><div data-en="<b>−</b>Shift"><b>−</b>降檔</div></div>
+      <div class="key" data-hold="1" data-en="Handbrake">手煞車</div>
     </div>
     <div class="feet drive">
-      <div class="pad is-brake" id="left-foot" data-foot="brake"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><i>這條線以上：全踩</i><span>煞車</span></div>
-      <div class="pad" id="slide" data-slide><span>左右滑動轉向</span></div>
+      <div class="pad is-brake" id="left-foot" data-foot="brake"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><i data-en="Above this line: full">這條線以上：全踩</i><span data-en="Brake">煞車</span></div>
+      <div class="pad" id="slide" data-slide><span data-en="Slide to steer">左右滑動轉向</span></div>
     </div>
     <div class="pair menu">
-      <div class="key" data-tap="menu:prevTab">上一頁</div>
-      <div class="key" data-tap="menu:nextTab">下一頁</div>
+      <div class="key" data-tap="menu:prevTab" data-en="Previous">上一頁</div>
+      <div class="key" data-tap="menu:nextTab" data-en="Next">下一頁</div>
     </div>
     <div class="cross menu">
       <div class="key" data-tap="menu:up">▲</div><div class="key" data-tap="menu:left">◀</div>
@@ -136,28 +137,28 @@
     <div>
       <p id="note"></p>
       <div class="small">
-        <div class="key drive" data-tap="camera">視角</div>
-        <div class="key" data-tap="centre">回正</div>
-        <div class="key drive" data-tap="rewind">倒帶</div>
-        <div class="key drive" data-tap="reset">回賽道</div>
-        <div class="key drive" data-tap="pause">暫停</div>
+        <div class="key drive" data-tap="camera" data-en="Camera">視角</div>
+        <div class="key" data-tap="centre" data-en="Centre">回正</div>
+        <div class="key drive" data-tap="rewind" data-en="Rewind">倒帶</div>
+        <div class="key drive" data-tap="reset" data-en="Reset">回賽道</div>
+        <div class="key drive" data-tap="pause" data-en="Pause">暫停</div>
       </div>
     </div>
   </div>
 
   <div class="side">
     <div class="pair drive">
-      <div class="key" data-hold="4">回頭看</div>
-      <div class="key" data-tap="shiftUp"><div><b>+</b>升檔</div></div>
+      <div class="key" data-hold="4" data-en="Look back">回頭看</div>
+      <div class="key" data-tap="shiftUp"><div data-en="<b>+</b>Shift"><b>+</b>升檔</div></div>
     </div>
     <div class="feet drive">
-      <div class="pad is-brake" id="right-brake" data-foot="brake"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><span>煞車</span></div>
-      <div class="pad" data-foot="throttle"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><i>這條線以上：全開</i><span>油門</span></div>
+      <div class="pad is-brake" id="right-brake" data-foot="brake"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><span data-en="Brake">煞車</span></div>
+      <div class="pad" data-foot="throttle"><input type="checkbox" switch tabindex="-1" aria-hidden="true"><em></em><i data-en="Above this line: full">這條線以上：全開</i><span data-en="Throttle">油門</span></div>
     </div>
-    <div class="key menu" data-tap="options">手機設定</div>
+    <div class="key menu" data-tap="options" data-en="Phone settings">手機設定</div>
     <div class="answer menu">
-      <div class="key is-yes" data-tap="menu:confirm">確認</div>
-      <div class="key" data-tap="menu:back">返回</div>
+      <div class="key is-yes" data-tap="menu:confirm" data-en="Confirm">確認</div>
+      <div class="key" data-tap="menu:back" data-en="Back">返回</div>
     </div>
   </div>
 </main>
@@ -166,23 +167,23 @@
 <section id="setup">
   <div>
     <div class="mark"><i></i><i></i><i></i></div>
-    <h1>手機方向盤</h1>
+    <h1 data-en="Phone wheel">手機方向盤</h1>
     <p id="trouble" hidden></p>
-    <label class="row" id="ask-code" hidden><span>配對碼<small>電腦畫面上的 6 位數字</small></span><input id="code" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+    <label class="row" id="ask-code" hidden><span data-en="Code<small>The 6 digits on the computer’s screen</small>">配對碼<small>電腦畫面上的 6 位數字</small></span><input id="code" inputmode="numeric" maxlength="6" autocomplete="off"></label>
     <ol>
-      <li><b>打開直向鎖定</b><span>從螢幕右上角往下滑，點亮有鎖頭的圓圈，轉動時畫面才不會翻來翻去。</span></li>
-      <li><b>橫著拿，像握方向盤</b><span>螢幕朝向自己，左右轉動手機就是轉向。</span></li>
-      <li><b>按開始，允許「動作與方向」</b><span>iPhone 會問一次，要按「允許」。</span></li>
+      <li data-en="<b>Turn on portrait lock</b><span>Swipe down from the top right corner and light the circle with the padlock, so the picture stays put while you steer.</span>"><b>打開直向鎖定</b><span>從螢幕右上角往下滑，點亮有鎖頭的圓圈，轉動時畫面才不會翻來翻去。</span></li>
+      <li data-en="<b>Hold it sideways like a wheel</b><span>Screen towards you. Turn the phone left and right to steer.</span>"><b>橫著拿，像握方向盤</b><span>螢幕朝向自己，左右轉動手機就是轉向。</span></li>
+      <li data-en="<b>Tap Start and allow motion access</b><span>An iPhone asks once. Tap “Allow”.</span>"><b>按開始，允許「動作與方向」</b><span>iPhone 會問一次，要按「允許」。</span></li>
     </ol>
     <div>
-      <div class="row"><span>轉到底的角度<small>數字越小越靈敏</small></span><div class="seg" id="range"></div></div>
-      <div class="row"><span>踏板</span><div class="seg" id="pedals"></div></div>
-      <label class="row"><span>名字<small>多人同樂時顯示在車上</small></span><input id="name" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="選填"></label>
-      <label class="row"><span>震動<small>切換時手指會感覺到一下</small></span><input id="haptics" type="checkbox" switch></label>
-      <div class="row"><span>撞擊力道<small>震多久、低音多重</small></span><div class="seg" id="force"></div></div>
-      <label class="row"><span>撞擊低音<small>用喇叭讓機身抖動，手機音量開大更明顯</small></span><input id="thump" type="checkbox" switch></label>
+      <div class="row"><span data-en="Angle for full lock<small>Smaller is more sensitive</small>">轉到底的角度<small>數字越小越靈敏</small></span><div class="seg" id="range"></div></div>
+      <div class="row"><span data-en="Pedals">踏板</span><div class="seg" id="pedals"></div></div>
+      <label class="row"><span data-en="Name<small>Shown on your car in multiplayer</small>">名字<small>多人同樂時顯示在車上</small></span><input id="name" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="選填" data-hint="Optional"></label>
+      <label class="row"><span data-en="Vibration<small>You feel a tick when you switch it</small>">震動<small>切換時手指會感覺到一下</small></span><input id="haptics" type="checkbox" switch></label>
+      <div class="row"><span data-en="Impact strength<small>How long it shakes, how deep the bass</small>">撞擊力道<small>震多久、低音多重</small></span><div class="seg" id="force"></div></div>
+      <label class="row"><span data-en="Impact bass<small>Shakes the phone through its speaker. Turn the volume up to feel more</small>">撞擊低音<small>用喇叭讓機身抖動，手機音量開大更明顯</small></span><input id="thump" type="checkbox" switch></label>
     </div>
-    <button id="start" type="button">開始</button>
+    <button id="start" type="button" data-en="Start">開始</button>
   </div>
 </section>
 <label id="tick" style="position:fixed;left:-200px;top:0"><input type="checkbox" switch tabindex="-1" aria-hidden="true"></label>
@@ -190,6 +191,14 @@
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
+/* The language of the game, from the address it gave; else the phone's own. */
+const english = /[?&](en|zh)\b/.exec(location.search)?.[1] === 'en' || (!/[?&](en|zh)\b/.test(location.search) && !/^zh/i.test(navigator.language));
+const t = (chinese, inEnglish) => (english ? inEnglish : chinese);
+if (english) {
+  document.documentElement.lang = 'en';
+  for (const node of document.querySelectorAll('[data-en]')) node.innerHTML = node.dataset.en;
+  for (const node of document.querySelectorAll('[data-hint]')) node.placeholder = node.dataset.hint;
+}
 const stage = $('stage'), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const DEG = 180 / Math.PI;
 
@@ -213,8 +222,8 @@ function segments(id, options) {
   paint();
 }
 segments('range', [[35, '35°'], [50, '50°'], [65, '65°'], [90, '90°']]);
-segments('pedals', [['soft', '看高低'], ['full', '一按全開']]);
-segments('force', [[0.6, '普通'], [1, '強']]);
+segments('pedals', [['soft', t('看高低', 'By height')], ['full', t('一按全開', 'All or nothing')]]);
+segments('force', [[0.6, t('普通', 'Normal')], [1, t('強', 'Strong')]]);
 for (const id of ['haptics', 'thump']) {
   $(id).checked = choice[id];
   $(id).onchange = () => { choice[id] = $(id).checked; save(); };
@@ -292,7 +301,7 @@ addEventListener('resize', layout);
 let flips = 0;
 addEventListener('orientationchange', () => {
   layout();
-  if (live && ++flips > 1) note('請打開「直向鎖定」，畫面才不會跟著轉', true, 5000);
+  if (live && ++flips > 1) note(t('請打開「直向鎖定」，畫面才不會跟著轉', 'Turn on portrait lock, or the picture turns with the phone'), true, 5000);
 });
 
 /* ---------- fingers ---------- */
@@ -335,18 +344,18 @@ function release(id) {
   else if (finger.bit) { drive.bits &= ~finger.bit; change(); }
 }
 stage.addEventListener('touchstart', (e) => {
-  for (const t of e.changedTouches) {
-    const node = t.target.closest?.('.key, .pad');
+  for (const touch of e.changedTouches) {
+    const node = touch.target.closest?.('.key, .pad');
     if (!node) continue;
     const { tap, hold, foot } = node.dataset;
-    const finger = { node, foot, bit: +hold || 0, slide: 'slide' in node.dataset, rect: box(node), x: local(t)[0] };
-    fingers.set(t.identifier, finger);
+    const finger = { node, foot, bit: +hold || 0, slide: 'slide' in node.dataset, rect: box(node), x: local(touch)[0] };
+    fingers.set(touch.identifier, finger);
     if (tap || hold) node.classList.add('on');
     if (hold) { drive.bits |= +hold; change(); }
-    if (tap === 'centre') { centre = clamp(angle, -40, 40); steer(); note('已把現在的角度設為正中央', false, 2000); }
+    if (tap === 'centre') { centre = clamp(angle, -40, 40); steer(); note(t('已把現在的角度設為正中央', 'This angle is now straight ahead'), false, 2000); }
     else if (tap === 'options') options();
     else if (tap) tell(tap);
-    press(finger, t);
+    press(finger, touch);
   }
   // A pedal keeps its touch: the switch under it has to feel it.
   if (![...e.changedTouches].some((t) => t.target.closest?.('[data-foot]'))) e.preventDefault();
@@ -516,12 +525,12 @@ function heard(m) {
     hits = m.n;
   }
   if (m.k !== undefined) party(m.q);
-  if (tilting && strength < 0.17) note('把手機立起來一點，平放時量不到轉了多少', true);
-  else note(delay === null ? '已連線' : `已連線　延遲 ${delay < 10 ? delay.toFixed(1) : Math.round(delay)} 毫秒`);
+  if (tilting && strength < 0.17) note(t('把手機立起來一點，平放時量不到轉了多少', 'Hold the phone more upright. Lying flat it cannot tell how far it is turned'), true);
+  else note(delay === null ? t('已連線', 'Connected') : t('已連線　延遲 ', 'Connected　Delay ') + (delay < 10 ? delay.toFixed(1) : Math.round(delay)) + t(' 毫秒', ' ms'));
 }
 
 // q: who this is, two lines about how he stands, and what the keys mean at the moment.
-const PLAIN = [['confirm', '確認'], ['back', '返回'], ['prevTab', '上一頁'], ['nextTab', '下一頁']];
+const PLAIN = [['confirm', t('確認', 'Confirm')], ['back', t('返回', 'Back')], ['prevTab', t('上一頁', 'Previous')], ['nextTab', t('下一頁', 'Next')]];
 function party(q) {
   const on = !!q, text = on ? JSON.stringify(q) : '';
   if (text === shown.party) return;
@@ -560,8 +569,8 @@ function takeId(fresh) {
 }
 let id = takeId(false);
 let code = '', socket = null, viaSocket = null, busy = false, ended = false, lastSent = 0, alive = 0;
-const TAKEN = '另一支手機接手了方向盤。', OVER = '多人同樂結束了。想用這支手機單人駕駛，按「開始」接手。',
-  FULL = '位子已經坐滿了。等有人離開，再按「開始」。';
+const TAKEN = t('另一支手機接手了方向盤。', 'Another phone has taken the wheel.'), OVER = t('多人同樂結束了。想用這支手機單人駕駛，按「開始」接手。', 'Multiplayer is over. To drive alone with this phone, tap “Start”.'),
+  FULL = t('位子已經坐滿了。等有人離開，再按「開始」。', 'All seats are taken. When somebody leaves, tap “Start” again.');
 const query = () => `k=${code}&id=${id}`;
 function parcel() {
   dirty = false;
@@ -584,7 +593,7 @@ async function request() {
   try {
     const answer = await fetch(`/send?${query()}`, { method: 'POST', body: parcel(), cache: 'no-store', signal: AbortSignal.timeout(3000) });
     if (answer.status === 200) heard(await answer.json());
-    else if (answer.status === 403) stop('配對碼不對，請看電腦畫面上的數字。', true);
+    else if (answer.status === 403) stop(t('配對碼不對，請看電腦畫面上的數字。', 'Wrong code. Look at the digits on the computer.'), true);
     else if (answer.status === 409) stop(TAKEN);
     else if (answer.status === 410) stop(OVER);
     else if (answer.status === 423) stop(FULL);
@@ -592,7 +601,7 @@ async function request() {
     busy = false;
     if (dirty) flush();
   } catch {
-    note('等待電腦上的遊戲…', true);
+    note(t('等待電腦上的遊戲…', 'Waiting for the game on the computer…'), true);
     delay = null;
     setTimeout(() => { busy = false; dirty = true; }, 700);
   }
@@ -617,12 +626,12 @@ function connect() {
     if (e.code === 4001) stop(TAKEN);
     else if (e.code === 4005) stop(OVER);
     else if (e.code === 4004) stop(FULL);
-    else if (e.code === 4003) stop('配對碼不對，請看電腦畫面上的數字。', true);
+    else if (e.code === 4003) stop(t('配對碼不對，請看電腦畫面上的數字。', 'Wrong code. Look at the digits on the computer.'), true);
     else if (!opened && viaSocket === null && !direct) { viaSocket = false; change(); }
     else {
-      if (!opened && ++misses > 30) { stop('連不上電腦上的遊戲。確認遊戲開著後，再按「開始」。'); return; }
+      if (!opened && ++misses > 30) { stop(t('連不上電腦上的遊戲。確認遊戲開著後，再按「開始」。', 'The game on the computer cannot be reached. Make sure it is open, then tap “Start” again.')); return; }
       // Nobody there for a while: ask less and less often.
-      note(direct && misses > 1 ? '連不上電腦上的遊戲。請確認遊戲開著，手機和電腦連同一個 Wi-Fi。' : '等待電腦上的遊戲…', true);
+      note(direct && misses > 1 ? t('連不上電腦上的遊戲。請確認遊戲開著，手機和電腦連同一個 Wi-Fi。', 'The game on the computer cannot be reached. Is it open, and are both on the same Wi-Fi?') : t('等待電腦上的遊戲…', 'Waiting for the game on the computer…'), true);
       delay = null;
       setTimeout(connect, direct ? Math.min(10000, 700 * 2 ** misses) : 700);
     }
@@ -677,13 +686,13 @@ addEventListener('DOMContentLoaded', () => {
   if (!direct) return;
   code = /^#([a-z2-7]{20})$/.exec(location.hash)?.[1] ?? '';
   $('ask-code').hidden = true;
-  if (!code) trouble('請用手機相機掃描電腦畫面上的 QR 碼。');
+  if (!code) trouble(t('請用手機相機掃描電腦畫面上的 QR 碼。', 'Scan the QR code on the computer with the phone’s camera.'));
 });
 
 $('start').onclick = async () => {
-  if (direct && !code) return trouble('請用手機相機掃描電腦畫面上的 QR 碼。');
+  if (direct && !code) return trouble(t('請用手機相機掃描電腦畫面上的 QR 碼。', 'Scan the QR code on the computer with the phone’s camera.'));
   if (!direct && code.length !== 6) code = $('code').value.replace(/\D/g, '');
-  if (!direct && code.length !== 6) return trouble('請先輸入電腦畫面上的 6 位數配對碼。');
+  if (!direct && code.length !== 6) return trouble(t('請先輸入電腦畫面上的 6 位數配對碼。', 'First enter the 6-digit code shown on the computer.'));
   trouble('');
   wakeSound();
   if (!tilting) {
@@ -706,7 +715,7 @@ $('start').onclick = async () => {
     }
   }
   stage.classList.toggle('no-tilt', !tilting);
-  if (!tilting) note('沒有動作感測器的權限：改用左手拇指左右滑動轉向', true, 6000);
+  if (!tilting) note(t('沒有動作感測器的權限：改用左手拇指左右滑動轉向', 'No access to the motion sensor: slide your left thumb sideways to steer'), true, 6000);
   $('setup').hidden = true;
   stage.hidden = false;
   live = true;

@@ -293,7 +293,9 @@ export function createSmoke(ctx) {
       rot[i] = random() * 6.2832; spin[i] = (random() - 0.5) * 0.9;
       alpha[i] = opacity; floor[i] = y; heavy[i] = weight;
       variant[i] = Math.floor(random() * PUFF_VARIANTS); kind[i] = type;
-      if (weak) { sunShade[i] = 0.62 + 0.2 * random(); skyShade[i] = 0.8; }
+      // selfShadow() only sees puffs in front of the camera. One born behind it stays as it is
+      // here, and another player, or a look back, may see it.
+      sunShade[i] = weak ? 0.62 + 0.2 * random() : 0.9; skyShade[i] = weak ? 0.8 : 0.9;
     },
 
     update(dt) {

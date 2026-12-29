@@ -2,6 +2,7 @@
 // were tuned away from the research say so.
 import { CAR } from '../core/carSpec.js';
 import { DRIVE } from './cars.js';
+import { t } from '../core/lang.js';
 
 export const G = 9.81;
 export const RHO = 1.225;
@@ -95,7 +96,7 @@ const gamepad = {
 
 export const PRESETS = {
   arcade: {
-    label: '街機',
+    label: t('街機', 'Arcade'),
     // corner: cornering force against the real tyre. share: see tyreForces. yield: share of
     // the power held back at full steering. relaxed: share of the cornering that the driving
     // line counts on; the rest is in hand for a late or an early turn.
@@ -106,7 +107,7 @@ export const PRESETS = {
     rearSlipCap: 2, driftHold: 1, wallYaw: 0.45, wallSpin: 2.2, wallEase: 1,
   },
   sport: {
-    label: '運動',
+    label: t('運動', 'Sport'),
     corner: 1.16, share: 0.6, yield: 0.3, relaxed: 0.67,
     keyboard: {
       ...keyboard, kAlpha: 1, countersteer: 0.4, yawDamp: 3000,
@@ -121,7 +122,7 @@ export const PRESETS = {
     rearSlipCap: 3, driftHold: 0.5, wallYaw: 0.7, wallSpin: 3.5, wallEase: 0.5,
   },
   sim: {
-    label: '擬真',
+    label: t('擬真', 'Simulation'),
     corner: 1, share: 1, yield: 0, relaxed: 0.78,
     keyboard: {
       ...keyboard, kAlpha: 1.15, countersteer: 0.15, yawDamp: 0,

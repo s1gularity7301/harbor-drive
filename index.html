@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Harbor Drive</title>
+<meta name="description" content="A free racing game in your browser. Your phone is the steering wheel, up to four players on one screen.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Harbor Drive">
+<meta property="og:description" content="A free racing game in your browser. Your phone is the steering wheel, up to four players on one screen.">
+<meta property="og:url" content="https://play.harbor-drive.workers.dev/">
+<meta property="og:image" content="https://play.harbor-drive.workers.dev/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1116; color: #eef2f4;
     font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
@@ -56,23 +63,34 @@
     <path fill="#243040" d="M0 220V130L150 92L270 128L420 60L560 132L700 108L860 166L1010 150L1180 196L1350 120L1470 146L1600 96V220Z"/>
     <path fill="#0e171e" d="M0 220V196L330 190L352 204H620L640 196H880V220ZM946 220L962 188H1330V172H1344L1348 118H1340V108H1350L1358 94L1366 108H1376V118H1368L1372 172H1386V188H1600V220Z"/>
   </svg>
-  <div class="mark"><i><u></u><u></u><u></u></i><h1><span>HARBOR</span><span>DRIVE</span></h1><p>海邊漁港小鎮　午後試駕</p></div>
+  <div class="mark"><i><u></u><u></u><u></u></i><h1><span>HARBOR</span><span>DRIVE</span></h1><p data-en="A Japanese fishing port">海邊漁港小鎮　午後試駕</p></div>
   <div class="load">
-    <small id="stage">準備中</small><output id="percent">0%</output>
+    <small id="stage" data-en="Getting ready">準備中</small><output id="percent">0%</output>
     <progress id="bar" max="1" value="0"></progress>
     <div class="run"><b></b></div>
   </div>
   <div id="nogl" role="alert">
-    <b>這台電腦的瀏覽器目前無法顯示 3D 畫面（WebGL2）</b>
-    請依序試試看：
+    <b data-en="This browser cannot show 3D pictures at the moment (WebGL2)">這台電腦的瀏覽器目前無法顯示 3D 畫面（WebGL2）</b>
+    <span data-en="Please try the following, in this order:">請依序試試看：</span>
     <ol>
-      <li>把瀏覽器更新到最新版本（Chrome、Edge 或 Firefox 都可以）。</li>
-      <li>在瀏覽器設定裡開啟「使用圖形加速」（硬體加速），然後關掉瀏覽器重開。</li>
-      <li>更新顯示卡的驅動程式，再重新整理這個頁面。</li>
+      <li data-en="Update the browser to its latest version (Chrome, Edge or Firefox).">把瀏覽器更新到最新版本（Chrome、Edge 或 Firefox 都可以）。</li>
+      <li data-en="Turn on “graphics acceleration” in the browser’s settings, then close and reopen it.">在瀏覽器設定裡開啟「使用圖形加速」（硬體加速），然後關掉瀏覽器重開。</li>
+      <li data-en="Update the graphics driver and reload this page.">更新顯示卡的驅動程式，再重新整理這個頁面。</li>
     </ol>
   </div>
 </div>
 <div id="faults"></div>
+<script>
+  // The language: the address, then the choice kept in the settings, then the browser's own.
+  // src/core/lang.js reads it off the page.
+  (() => {
+    let wanted = new URLSearchParams(location.search).get('lang');
+    try { wanted ??= JSON.parse(localStorage.getItem('harbor-drive.settings'))?.language; } catch { /* no storage */ }
+    if (wanted ? wanted !== 'en' : /^zh/i.test(navigator.language)) return;
+    document.documentElement.lang = 'en';
+    for (const node of document.querySelectorAll('[data-en]')) node.textContent = node.dataset.en;
+  })();
+</script>
 <script>
   // The percentage is the bar's own value, which main.js sets as modules finish.
   new MutationObserver(() => {
