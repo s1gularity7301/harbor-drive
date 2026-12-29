@@ -78,4 +78,8 @@ $env:ONLINE = 'https://play.harbor-drive.workers.dev'; npm run web
 
 `npm run dev` 開啟開發版（5173）。架構寫在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
+## 授權
+
+[MIT](LICENSE)：可以使用、修改、分享或販售，只要保留原本的版權聲明。
+
 使用 [three.js](https://threejs.org)（MIT）、[postprocessing](https://github.com/pmndrs/postprocessing)（Zlib）和 [n8ao](https://github.com/N8python/n8ao)（CC0）。車款、地點和名稱都是虛構的，和任何車廠或其他遊戲無關。

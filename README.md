@@ -78,4 +78,8 @@ Once paired, phone and computer are linked directly; what you steer does not pas
 
 `npm run dev` opens the development version on port 5173. How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## License
+
+[MIT](LICENSE): use it, change it, share it or sell it, as long as the copyright notice stays with it.
+
 Made with [three.js](https://threejs.org) (MIT), [postprocessing](https://github.com/pmndrs/postprocessing) (Zlib) and [n8ao](https://github.com/N8python/n8ao) (CC0). All cars, places and names are invented, and the game is not connected with any car maker or other game.
